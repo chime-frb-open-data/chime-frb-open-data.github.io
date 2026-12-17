@@ -4,18 +4,28 @@ on:
     branches:
       - main
       - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   mkdocs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v2
+      - uses: actions/setup-python@v7
         with:
-          python-version: 3.9
+          python-version: "3.11"
       - run: |
-          pip install poetry
+          pip install "poetry>=2.0,<3.0"
           poetry install
-      - run: poetry run mkdocs gh-deploy --force
+      - name: Build (strict)
+        if: github.event_name == 'pull_request'
+        run: poetry run mkdocs build --strict
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
+        run: poetry run mkdocs gh-deploy --force

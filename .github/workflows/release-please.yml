@@ -1,0 +1,41 @@
+name: Release Please
+
+# Releases use calendar versions: vYYYY.M.PATCH 
+# (e.g. v2026.12.0, v2026.12.1, v2027.1.0).
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compute calendar version
+        id: calver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          month="$(date -u +%Y).$(date -u +%-m)"
+          last_patch=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v${month}." --jq '.[].ref' \
+            | sed "s|^refs/tags/v${month}\.||" | grep -E '^[0-9]+$' | sort -n | tail -n 1 || true)
+          if [ -z "$last_patch" ]; then
+            version="${month}.0"
+          else
+            version="${month}.$((last_patch + 1))"
+          fi
+          echo "Next release: v${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: googleapis/release-please-action@v5
+        with:
+          release-type: python
+          release-as: ${{ steps.calver.outputs.version }}
+          include-component-in-tag: false

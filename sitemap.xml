@@ -1,73 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/api/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/beam-model/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/catalog/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/code/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/data-formats/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/data-releases/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/exposure/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/injections/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/localization/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/voevents-faq/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/voevents/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/waterfall/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>None</loc>
-         <lastmod>2024-01-22</lastmod>
-         <changefreq>daily</changefreq>
+         <loc>https://docs.chime-frb.ca/catalog2/plots/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.chime-frb.ca/catalog2/read/</loc>
+         <lastmod>2026-12-18</lastmod>
     </url>
 </urlset>

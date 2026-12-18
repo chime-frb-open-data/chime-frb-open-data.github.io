@@ -1,8 +1,19 @@
 # Frequently Asked Questions
 
 ## Common Questions
-??? help "How do I connect to the CHIME/FRB VOEvent Service?"
-    The service requires a free subscription. To request one, open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues) or contact us at [chimefrb@gmail.com](mailto:chimefrb@gmail.com).
+???+ help "How do I subscribe to the CHIME/FRB VOEvent Service?"
+    Subscriptions are free and, for now, set up by hand. Email the details below to [chimefrb@gmail.com](mailto:chimefrb@gmail.com), or open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues), and we will add you to the service.
+
+    - **Full name**
+    - **Affiliation**: your institution, or independent researcher
+    - **Location**: city and country
+    - **Contact email**
+    - **Public IP address** of the machine running your VOEvent broker, for the Comet XML stream. It must be reachable from outside any local router or firewall.
+    - **Delivery preference**: how you want to receive alerts, such as the Comet XML stream
+
+    GitHub issues are public. If you prefer not to post your email and IP address there, send them by email instead.
+
+    Allow at least three working days for activation. A web form for subscriptions is on the way and will replace this process.
 
 ??? help "We just received a VOEvent, is it a FRB?"
     Alerts are published in real time and are verified by a human after they are sent. Some alerts may later be classified as false positives. Check the status of a specific alert in the [community discussions](https://github.com/chime-frb-open-data/community/discussions).
@@ -24,18 +35,18 @@
     If you have trouble connecting to the service, check each of the following in order.
 
     ???+ note "Request Subscription"
-        Confirm that your subscription is active. You should have received a receipt at the address used to submit the subscription form.
+        Confirm that we have set up your subscription. If you have not heard back, email [chimefrb@gmail.com](mailto:chimefrb@gmail.com).
 
     ???+ note "Activation Time"
-        Allow at least three working days after submitting your request for CHIME/FRB to activate the subscription.
+        Allow at least three working days after sending your request for CHIME/FRB to activate the subscription.
 
     ???+ note "Valid IP Address"
-        Verify that the VOEvent broker uses the same IP address you provided in the subscription form. The address must be publicly reachable, with the broker accessible outside any local router or firewall.
+        Verify that the VOEvent broker uses the same IP address you gave in your subscription request. The address must be publicly reachable, with the broker accessible outside any local router or firewall.
 
 ??? help "Further Problems"
     Open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues) describing the problem. Include the following diagnostic information.
     
-    - Subscriber details: email address, name, and academic association you gave when filling the subscription form
+    - Subscriber details: the name, contact email and affiliation in your subscription request
     - Operating System (e.g. Linux)
     - VOEvent broker software and version (e.g. Comet v 3.1.0)
     - Screenshots or code captures of any messages that your broker reports while trying to subscribe. To obtain detailed diagnostic information, run your VOEvent broker in non-demonized mode and high verbosity - for example, see Comet documentation [here](https://comet.transientskp.org/en/stable/usage/broker.html#invoking-comet).

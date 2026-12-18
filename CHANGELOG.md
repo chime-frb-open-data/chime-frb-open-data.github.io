@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026.12.1](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/compare/v2026.12.0...v2026.12.1) (2026-12-18)
+
+
+### Features
+
+* **seo:** add robots.txt and update the site description and author ([3b9bbb7](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/commit/3b9bbb7e91a75db3ec5fab83e9b1de0ca7e95dcb))
+* **seo:** add share previews and structured data ([fab1e35](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/commit/fab1e3511ab0260df3cce5c7fb1be7dc057cea8b))
+* **seo:** generate llms.txt for AI agents ([e273817](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/commit/e2738177fa5f7ff0b9fff2314ba61f5d51f663a3))
+* **seo:** give each page its own title and description ([2952333](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/commit/295233342b436d7efa351f3ff2b0a739e4d0b0ca))
+
+
+### Documentation
+
+* **voevents:** explain the manual subscription process in the faq ([d1f355a](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/commit/d1f355ae33a433455b9f8aac5e58b6a534365481))
+
 ## 2026.12.0 (2026-12-18)
 
 

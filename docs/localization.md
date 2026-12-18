@@ -1,8 +1,10 @@
+# Make a Localization Plot
+
 *Author: Alex Josephy*
 
-Localizations are key to understanding FRBs and this tutorial will show you how to plot localizations from CHIME/FRB Catalog Data.
+A localization describes where a burst could have occurred on the sky. This tutorial explains how to read the Catalog 1 localization data, select a confidence region and plot it in sky coordinates.
 
-All of the code provided in this tutorial, is also availaible through the [CHIME/FRB Open Data](https://github.com/chime-frb-open-data/chime-frb-open-data) python package.
+Plotting utilities are also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data).
 
 ???+ info ":fontawesome-brands-python: cfod"
 
@@ -13,10 +15,11 @@ All of the code provided in this tutorial, is also availaible through the [CHIME
     localize.countours()
     ```
 
-Following Python packages are required complete this tutorial: *h5py*, *numpy*, *healpy*, and *matplotlib*. 
+You'll need h5py, NumPy, healpy and Matplotlib.
 
 ## Loading in localization data
-The localization data are stored in an HDF5 format. We include various views of the underlying probability distribution, which should be useful for different situations (e.g. healpix maps, contours lists). 
+
+The HDF5 files contain several representations of the underlying probability distribution. Download a localization file from the [Catalog 1 release archive](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data), and replace `example.h5` in the example with your local filename. The helper below summarizes the file structure.
 
 ???+ Example
 
@@ -63,7 +66,8 @@ The localization data are stored in an HDF5 format. We include various views of 
         print()
     ```
 ## ROOT Attributes
-The attributes at the root level include some basic parameters: TNS name, the positional values reported in the Catalog table, coordinate system details, and galactic coordinates for convenience.
+
+The file's root attributes identify the burst and give its reported position, coordinate system, and Galactic coordinates.
 
 ???+ Example "ROOT"
 
@@ -111,7 +115,7 @@ The attributes at the root level include some basic parameters: TNS name, the po
     ```
 
 ## HEALPix
-A sparse representation of a HEALPix map, where pixels with effectively zero probability have been discarded (typically ~99.99% of the sky). The same resolution is used as the exposure maps (nside = 4096, giving a pixel area of ~0.7 square arcmins).
+The sparse HEALPix map omits pixels with effectively zero probability, which typically removes about 99.99% of the sky. It uses the same resolution as the exposure maps (`nside = 4096`, approximately 0.7 square arcminutes per pixel).
 
 ???+ Example "HEALPix"
 
@@ -121,7 +125,7 @@ A sparse representation of a HEALPix map, where pixels with effectively zero pro
 
 ??? Hint
 
-    The output from the line above should be.
+    The example output describes the two arrays and their conventions.
     ```
     /healpix
     
@@ -156,7 +160,7 @@ A sparse representation of a HEALPix map, where pixels with effectively zero pro
     ```
 
 ### PROJECTION
-A Gnomonic projection of the HEALPix map is included for convenient visualization. This projection method projects from the sphere onto a tangent plane, where the tangent point is centered on the target location. This is an appropriate choice given the ~degree scale of these uncertainty regions. The tangent plane that defines the projection is centered on the highest S/N beam.
+The gnomonic projection maps the localization region onto a tangent plane centered on the beam with the highest signal-to-noise ratio. It is useful for visualizing the degree-scale uncertainty regions.
 
 ???+ Example "PROJECTION"
 
@@ -215,7 +219,7 @@ A Gnomonic projection of the HEALPix map is included for convenient visualizatio
     plt.xlabel('dx (deg)')
     plt.ylabel('dy (deg)')
     ```
-Your plot generated from the above script should look similar to this plot:
+The projection in this example looks like the following figure.
 ![localization plot](static/localization/local.png)
 
 ### Contours
@@ -228,7 +232,7 @@ Your plot generated from the above script should look similar to this plot:
 
 ??? Hint
     
-    The above example's output should look like the following:
+    The output shows the arrays for the different confidence levels. Each labelled island has its own set of contour coordinates.
 
     ```
     /contours
@@ -273,7 +277,7 @@ Your plot generated from the above script should look similar to this plot:
 
     ```
 
-### Making a Contour Plot¶
+### Making a Contour Plot
 
 ???+ Example
     
@@ -297,5 +301,5 @@ Your plot generated from the above script should look similar to this plot:
     plt.ylabel('Dec. (deg)')
     ```
 
-Your plot generated from the above script should look similar to this plot:
+The resulting contours show the individual localization islands in sky coordinates.
 ![contour plot](static/localization/contours.png)

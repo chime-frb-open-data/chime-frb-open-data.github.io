@@ -2,10 +2,10 @@
 
 ## Common Questions
 ??? help "How do I connect to the CHIME/FRB VOEvent Service?"
-    The service requires a (free) subscription that can be requested [here](https://chime-frb.ca/voevents). 
+    The service requires a free subscription. To request one, open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues) or contact us at [chimefrb@gmail.com](mailto:chimefrb@gmail.com).
 
 ??? help "We just received a VOEvent, is it a FRB?"
-    Not every alert will represent a true FRB! Because alerts are published in real-time they are only verified by a human after you reveive the VOEvent. To check the status of a particular alert, join or start a discussion [here](https://github.com/chime-frb-open-data/community/discussions).
+    Alerts are published in real time and are verified by a human after they are sent. Some alerts may later be classified as false positives. Check the status of a specific alert in the [community discussions](https://github.com/chime-frb-open-data/community/discussions).
 
 ??? help "We used the service for follow-up observations, what should we do next?"
     We ask that you cite any CHIME/FRB VOEvents that were used to trigger your follow-up observations by their VOEvent IVORN and in addition cite the usage of the Service with the following statement: 
@@ -13,27 +13,27 @@
     **This research has made use of the CHIME/FRB VOEvent Service.**
 
 ??? help "How do we get help regarding issues about the service"
-    Please consult our GitHub community discussion page [here](https://github.com/chime-frb-open-data/community/discussions). You can search for existing issues first to see if your problem, or similar, has already been solved or is being actively investigated; otherwise, consider starting a discussion there.
+    Search the [community discussions](https://github.com/chime-frb-open-data/community/discussions) for existing answers, or start a new discussion if your question is unresolved.
 
 ??? help "How can I contact the CHIME/FRB team for quick questions?"
-    Please check to see if your question is answered [here](https://github.com/chime-frb-open-data/community/discussions). If not, consider starting a new discussion, and a CHIME/FRB team member will help out in the forum in a timely manner.
+    Check the [community discussions](https://github.com/chime-frb-open-data/community/discussions). You can start a new discussion for unanswered questions and receive help from a member of the CHIME/FRB team.
 
 
 ## VOEvent Service Questions
 ??? help "Connection Issues"
-    If you are having problems connecting to the Service, you can try these solutions that have been ranked in order of severity/complexity.
+    If you have trouble connecting to the service, check each of the following in order.
 
     ???+ note "Request Subscription"
-        Check your records whether you have an active subscription. This would have required filling the subscription form which provides a receipt to the email address that requested it.
+        Confirm that your subscription is active. You should have received a receipt at the address used to submit the subscription form.
 
     ???+ note "Activation Time"
-        Provide atleast 3 working days since submitting the subscription request, thereby allowing enough time for CHIME/FRB to activate your subscription.
+        Allow at least three working days after submitting your request for CHIME/FRB to activate the subscription.
 
     ???+ note "Valid IP Address"
-        Check that the IP address of the machine where you VOEvent broker is running is publicly accessible, not blocked by a firewall, not behind a local router and exactly matches the one you gave in the subscription form.
+        Verify that the VOEvent broker uses the same IP address you provided in the subscription form. The address must be publicly reachable, with the broker accessible outside any local router or firewall.
 
 ??? help "Further Problems"
-    Please summarize the problem in a detailed GitHub issue [here](https://github.com/chime-frb-open-data/community/issues) and be sure to include the following details in the issue.
+    Open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues) describing the problem. Include the following diagnostic information.
     
     - Subscriber details: email address, name, and academic association you gave when filling the subscription form
     - Operating System (e.g. Linux)
@@ -47,7 +47,7 @@
     You may see an integer reported as the name of the source in a _subsequent_ VOEvent, rather than a **TNS** name. This number is an internal event registration number for CHIME/FRB, indicating that the source is not yet public.
 
 ??? help "Proper credit for CHIME/FRB VOEvent Service"
-    Whenever providing credir in publications/ATels, please be sure to use the VOEvent IVORN when referencing individual VOEvents that refer to FRBs, and include the following citation statement: 
+    When referencing individual FRB alerts in a publication or Astronomer's Telegram (ATel), cite them using their VOEvent IVORNs and include the following statement.
     
     **This research has made use of the CHIME/FRB VOEvent Service.**
 
@@ -61,12 +61,12 @@
 
 
 ??? help "Does CHIME/FRB issue retractions for spurious events?"
-    Real-time VOEvents are verified by humans only after a VOEvent has been published. Following human verification, an event may be found to be a false positive signal, for example due to RFI contamination. While the real-time FRB detection pipeline performs multiple levels of RFI excision, it is not a perfect filter. 
+    Human verification follows publication of real-time VOEvents. An event may subsequently be identified as a false positive, for example due to radio frequency interference (RFI). The detection pipeline applies several stages of RFI filtering, and some false positives still pass through.
 
-    Under the current regime, once per day around 22:00 Pacific Standard Time we will publish _retraction_ VOEvents in bulk for all false positives classified in the previous 24 hour period.
+    Retraction VOEvents are published in a daily batch around 22:00 Pacific Standard Time for false positives classified in the previous 24 hours.
 
 ??? tip "How precise and accurate is the localization region in the VOEvent?"
-    The real-time localization is reported as an on-sky circle in celestial coordinates. The precision and accurcy of this circular region is sensitive to whether the FRB was detected in one beam or multiple beams.
+    The real-time localization is reported as an on-sky circle in celestial coordinates. The precision and accuracy of this circular region is sensitive to whether the FRB was detected in one beam or multiple beams.
 
     ???+ info "Precision"
         Multi-beam FRB detections typically come with the least precise real-time localization. The error radius can be as large as 1 to 2 degrees, and larger in rare instances. Typically the worst localizations are for events that later turn out to be RFI that was detected in many beams.
@@ -77,4 +77,4 @@
         The accuracy of real-time localizations has been evaluated and described in [CHIME/FRB Collaboration et al., 2019](https://arxiv.org/abs/1908.03507), using the method of pulsar analogues. 
 
 ??? tip "Which FRB parameters are most important?"
-    Every subscriber has constructed a potentially unique follow-up campaign. For instance, one may be interested in low dispersion measure (DM) FRBs, while another is interested in follow-up of specific known repeating FRBs. For that reason, the FRB parameters of import vary from one campaign to the next. For example, the `dm` and `snr` parameters in every VOEvent can be used with thresholds to trigger on CHIME-detected FRBs that have low DM and high-SNR, to study FRBs that are _potentially_ in the local Universe. In a different scenario, a threshold on `timestamp_utc` is important for campaigns looking to achieve very low latency follow-up. 
+    Choose parameters that match your follow-up campaign. For example, one campaign may select bursts with low dispersion measure (DM), while another may target specific repeating sources. The `dm` and `snr` parameters in every VOEvent can be used with thresholds to trigger on CHIME-detected FRBs that have low DM and high-SNR, to study FRBs that are _potentially_ in the local Universe. In a different scenario, a threshold on `timestamp_utc` is important for campaigns looking to achieve very low latency follow-up.

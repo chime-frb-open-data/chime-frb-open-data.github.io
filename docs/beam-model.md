@@ -1,16 +1,20 @@
+# Using the CHIME/FRB Beam Model
+
 *Authors: Paul Scholz, Marcus Merryfield*
 
-The beam model used for various analyses in the First CHIME/FRB Catalog is now available to download. The instructions for installation may be found in the CHIME/FRB beam model [GitHub repository](https://github.com/chime-frb-open-data/chime-frb-beam-model). This tutorial will guide the user on some useful routines the beam model can perform. Note that this release of the beam model only encompasses the version used for analysis in the First CHIME/FRB Catalog. The CHIME primary beam model is still being improved (see e.g. https://arxiv.org/abs/2201.11822), and as such the CHIME/FRB composite beam model (which includes both the CHIME/FRB synthesized FFT beams and the CHIME primary beam) will likely be updated in the future.
+The CHIME/FRB beam model describes how the telescope responds to signals at different positions and frequencies. This tutorial accompanies the beam model used in the First CHIME/FRB Catalog. Installation instructions are available in the [beam model repository](https://github.com/chime-frb-open-data/chime-frb-beam-model).
+
+The composite model combines the synthesized FFT beams and the CHIME primary beam. The primary beam continues to be refined, and the composite model may change with future releases. [Primary beam calibration paper](https://arxiv.org/abs/2201.11822)
 
 ## Coordinate Conventions
 
-Before getting started with the CHIME/FRB beam model, it is useful to understand the coordinate convention used:
+The beam grid uses the following angular coordinates.
 
 - In the grid we use x and y as coordinates which are angles in degrees from the origin.
 - As an origin, (x,y)=(0,0), we use the zenith, which the beam grid is centered on.
 - With zenith as the origin, y is degrees north from zenith and x is degrees west from the meridian (i.e. increasing hour angle).
 
-These coordinates were chosen based on how L0 forms beams:
+These conventions reflect how the L0 pipeline forms beams.
 
 - The four rows of NS beams will be parallel to meridian
     - The spacings of rows are arbitrary, and we have freedom of where to put them
@@ -28,13 +32,13 @@ Beams IDs are numbered so that the first digit is the S-N running column (i.e 0-
 ![formed beams](static/beam-model/chime_formed_beams.png)
 *Diagram of beam labelling. Z denotes the location of zenith in the grid and P denotes the North Celestial Pole. Credit: Mark Halpern*
 
-The transformation between equatorial coordinates and beam coordinates is shown most clearly when mapping arcs of constant *y*/*Dec* map onto equatorial/beam model coordinates, respectively.
+The following figures show how beam-grid coordinates relate to equatorial coordinates. The first maps arcs of constant beam-grid y onto the sky.
 
 ![constant y to equatorial](static/beam-model/beam_arcs_in_ra_dec.png)
 *Arcs of constant y in equatorial coordinates. Each plotted arc corresponds to the center of a
 beam row that is labelled with its NS index. The horizon is represented by a dashed line. Credit: Paul Scholz*
 
-Some things to note about the above plot:
+This view shows how the telescope responds away from the meridian.
 
 - Since the synthesized beams in the EW direction (where CHIME has only 4 elements forming
 interferometric baselines) have significant sidelobe structure that is not as suppressed as in the NS
@@ -50,7 +54,7 @@ shown in the legend. Tick marks on the arcs represent the distance a source trav
 location of beam rows are shown on the meridian as their NS indexes. The horizon is represented by a
 dashed line. Credit: Paul Scholz*
 
-Some things to note about the above plot:
+This view shows how sources move through the beam grid.
 
 - At high declinations, sources spend a lot of time within the beam grid, (and thus the main lobe
 of the telescope primary beam) and so we have a large amount of exposure time near the North
@@ -64,9 +68,17 @@ will assign a higher declination than the actual source.
 
 ## Generating beam model sensitivities
 
-When generating sensitivities from the CHIME/FRB beam model, there are three important inputs to `get_sensitivity`. The first is the length `N` array of beam numbers for which you want to calculate sensitivities. The second is the `(M,2)` array of beam model `(x,y)` coordinate positions for which you want to calculate sensitivities. The last is the length `K` array of frequencies for which to calculate sensitivities. The returned array of sensitivities has shape `(M,N,K)`. 
+The `get_sensitivity` method accepts three arrays.
 
-In the following example, we'll calculate sensitivities for a single beam, at one coordinate position, and for all 16384 CHIME/FRB frequencies. Note that some frequencies in the beam model cannot be appropriately modeled due to interference. This normally isn't an issue, since the missing frequencies are also masked in detected FRBs. However, in cases where you wish to interpolate through these otherwise missing "bad frequencies", the `interpolate_bad_freq` option is available.
+| Input | Shape | Description |
+| --- | --- | --- |
+| Beam numbers | `(N,)` | Identifiers for the beams to evaluate. |
+| Positions | `(M, 2)` | The (x, y) coordinates in the beam grid. |
+| Frequencies | `(K,)` | Frequencies at which to calculate sensitivity. |
+
+The returned array has shape `(M, N, K)`.
+
+The following example calculates the sensitivity of a single beam at one position across the full CHIME/FRB frequency band. Radio frequency interference prevents reliable modelling at some frequencies, which are usually also masked in the detected FRB data. To interpolate through those missing frequencies, use the `interpolate_bad_freq` option.
 
 **Hint:** to get the most accurate CHIME/FRB-specific values, use the `chime-frb-constants` package, installable via `pip install chime-frb-constants`.
 
@@ -106,7 +118,9 @@ In the following example, we'll calculate sensitivities for a single beam, at on
     # 600 MHz beam center!
     ```
 
-Oftentimes you may want to calculate sensitivities like in the above example, but for (RA, Dec) pairs instead of beam model coordinate pairs. Fortunately there are functions in `cfbm` to convert between beam model coordinates and sky coordinates given a datetime. `cfbm.get_equatorial_from_position` converts beam position to equatorial coordinates given a time, and `cfbm.get_position_from_equatorial` does the reverse.
+### Calculate sensitivity in celestial coordinates
+
+You can also specify a source by its right ascension (RA), declination and observation time. The `cfbm.get_position_from_equatorial` function converts sky coordinates to the beam grid, and `cfbm.get_equatorial_from_position` performs the reverse conversion.
 
 ???+ Example "Sky coordinates"
     ```python
@@ -137,4 +151,4 @@ Oftentimes you may want to calculate sensitivities like in the above example, bu
 ![example sensitivities](static/beam-model/example_beam_spectrum.png)
 *A plot of the sensitivities generated in the first example. Credit: Marcus Merryfield*
 
-The output sensitivities from the beam model range from 0 to slightly above 1. The value can be interpreted as the relative sensitivity compared to the center of the CHIME primary beam.
+The sensitivity values range from zero to slightly above one, relative to the center of the CHIME primary beam.

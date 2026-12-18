@@ -1,9 +1,12 @@
+# Read Catalog 1
+
 *Authors: Alice Curtin, Sabrina Berger*
 
-In order to take a closer look at the CHIME/FRB Catalog Data download it from our [official website](https://chime-frb.ca) which is updated regularly.
-The catalog data is available in *CSV* and *FITS* file formats.
+Download the First CHIME/FRB Catalog from the [CHIME/FRB Public Database](https://chime-frb.ca/catalogs/catalog1). The examples below show how to read it in Python from a CSV or FITS file. Use the downloaded filename in place of `catalog1.csv` or `catalog1.fits` if they differ.
 
-???+ Example "Read in CHIME/FRB Catalog"
+## Load the catalog
+
+???+ example "Read the CHIME/FRB Catalog"
 
     === "Pandas Dataframe"
 
@@ -36,7 +39,9 @@ The catalog data is available in *CSV* and *FITS* file formats.
             hdul.info()        
         ```
 
-In addition to downloading the catalog manually, it is also availaible through the open source [CHIME/FRB Open Data](https://github.com/chime-frb-open-data/chime-frb-open-data) python package. 
+## Read the catalog with cfod
+
+The [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data) also provides access to the catalog.
 
 ???+ info ":fontawesome-brands-python: cfod"
 

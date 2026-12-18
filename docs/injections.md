@@ -1,9 +1,15 @@
+# Read the Injection Data
+
 *Author: Marcus Merryfield*
 
-The injections dataset used for catalog 1 is separated into two files, available in the [data releases section](https://chime-frb-open-data.github.io/data-releases/). The first encompasses the full set of 5 million synthetic FRBs which were generated from population distributions based on The First CHIME/FRB Catalog. The second encompasses a subset of these 5 million bursts (~85,000 total) which were actually injected into the live CHIME/FRB intensity data stream. The first file is available as an `hdf5` file, while the second is available as a pickle file intended to be read by the [`pandas`
-library](https://pandas.pydata.org/) as a `DataFrame`.
+The Catalog 1 injection data describe synthetic bursts used to study the detection pipeline. The [data release](data-releases.md) provides two files.
 
-???+ Example "Read in the 5 million synthetic pulses"
+- An HDF5 file with the full population of 5 million simulated FRBs, drawn from population distributions based on the First CHIME/FRB Catalog.
+- A pickle file containing approximately 85,000 bursts that were actually injected into the live intensity stream. Read this file as a Pandas DataFrame.
+
+## Read the simulated population
+
+???+ example "Read the 5 million synthetic pulses"
     ```python
     import h5py
 
@@ -34,8 +40,9 @@ library](https://pandas.pydata.org/) as a `DataFrame`.
     data_speccoeffs = dset_speccoeffs[()]
     ```
 
-??? Hint "MetaData descriptions"
-    Description for each of the datafile keys:
+??? info "HDF5 dataset and field descriptions"
+
+    The datasets describe the simulated population and how bursts were selected for injection.
 
     - `frb`: The dataset for all 5 million FRBs (hint: empty tuples retrieve all data for `hdf5` datasets). The `data_frb.dtype` shows which attributes are available in this dataset:
         - `loc_ind`: The index of the sky location chosen for a given FRB in fixed telescope coordinates. These indexes are drawn to correspond with locations where we expect the beam response to be significant enough for possible detection of synthetic bursts.
@@ -48,7 +55,7 @@ library](https://pandas.pydata.org/) as a `DataFrame`.
         - `ra`, `dec`, `to_inf`, and `toa_inf` are unused
     - `freq`: The dataset of 1024 frequencies (~400-800 MHz) used for determining the spectral properties for each FRB.
     - `injection_format`: A group which has one key containing a dataset (`datafile['injection_format']['frb']`) with information for the 5 million FRBs in the format expected by the injection API. The `data_inj_format.dtype` shows which attributes are available in this dataset:
-        - `beam_no`: The CHIME/FRB beam number for the injection. Given as -1 for the majority of events, as they were not put up for injection. For the frbs which were put up for injection, there are four beam columns: the zeroeth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
+        - `beam_no`: The CHIME/FRB beam number for the injection. Given as -1 for the majority of events, as they were not put up for injection. For the FRBs which were put up for injection, there are four beam columns: the zeroth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
         - `injection_program_id`: The name of the injection program used to identify sets of injected bursts. In this data, the id has not been filled yet, and it has been temporarily populated with the index.
         - `beam_x` and `beam_y`: Same as `x` and `y` for the `frb` key.
         - `dm`: Same as in the `frb` key.
@@ -66,7 +73,11 @@ library](https://pandas.pydata.org/) as a `DataFrame`.
     - `to_inject_fit_spec_coeffs`: The array of fit spectral coefficients for the ~97,000 `to_inject` events. The array indices are the same as given for `spec_coeffs` in the `frb` dataset. These fits were used as the best estimate of what spectral coefficients would be recovered from CHIME/FRB intensity data, based on the `fluence_spectrum` of the `to_inject` bursts.
 
 
-???+ Example "Read in the ~85,000 injected events"
+## Read the injected events
+
+The pickle file contains the injection and detection properties. The following example classifies events using the SNR and RFI criteria specified in the original tutorial.
+
+???+ example "Read the injected population"
         
     ```python
     import numpy as np
@@ -110,20 +121,21 @@ library](https://pandas.pydata.org/) as a `DataFrame`.
     nondet = nondet[~rfi_mask]
     ```
 
-??? Hint "MetaData descriptions"
-    Descriptions for each of the columns in the `DataFrame` (listed via `data.keys()`):
+??? info "Injected-event column descriptions"
+
+    Use `data.keys()` to list the DataFrame columns. The suffixes `_inj` and `_det` refer to the injected and recorded detection values.
 
     - `beam_x`: The x position of the injection in CHIME/FRB beam coordinates. The CHIME/FRB beam model is called at an (x,y) coordinate pair to include the forward modelled effect of the beam on the synthetic pulses.
     - `beam_y`: The y position of the injection in CHIME/FRB beam coordinates.
-    - `beams`: An array of CHIME/FRB beam numbers which the synthetic pulse was injected into. For the First CHIME/FRB Catalog, injections were performed in single beams only. There are four beam columns: the zeroeth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
+    - `beams`: An array of CHIME/FRB beam numbers which the synthetic pulse was injected into. For the First CHIME/FRB Catalog, injections were performed in single beams only. There are four beam columns: the zeroth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
     - `bonsai_snr`: The signal-to-noise ratio (SNR) reported by CHIME/FRB's L1 pipeline. For the majority of the observing period in the First CHIME/FRB Catalog, the detection threshold was at an SNR of 9.
     - `dm_det` and `dm_inj`: The detection DM as reported by the L1 pipeline (`_det`, if available) and the synthetic pulse's injected DM (`_inj`), in pc/cm^3.
     - `dm_err_det`: The error in the DM as reported by the L1 pipeline, in pc/cm^3. Note that DM errors are discrete as a function of L1 tree index.
-    - `dm_gal_ne_2001_max` and `dm_gal_ymw_2016_max`: The maximum DM along the line of site estimated by the NE2001 and YMW16 Galactic DM models, in pc/cm^3. The detected position for synthetic pulses is approximately the center of the beam which they were injected into, since the injections were only performed in single beams.
+    - `dm_gal_ne_2001_max` and `dm_gal_ymw_2016_max`: The maximum DM along the line of site estimated by the NE2001 and YMW16 Galactic DM models, in pc/cm^3. Since injections were performed in single beams, their detected positions are approximately the centers of those beams.
     - `fluence_jy_ms_inj`: The estimated injection fluence of the synthetic pulse, in Jy ms.
     - `l1_rfi_grade`: The RFI grade (scale of 10) reported by the L1 pipeline.
     - `l2_rfi_grade`: The RFI grade (scale of 10) reported by the L2/L3 pipeline. The threshold for a detection to be considered astrophysical (as opposed to RFI) is 5.
-    - `pos_dec_deg_det` and `pos_ra_deg_det`: The approximate RA and Dec positions of the detections, in degrees. As injections were performed in single beams, represents approximate the RA and Dec of the beam center at the time of detection.
+    - `pos_dec_deg_det` and `pos_ra_deg_det`: The approximate RA and Dec positions of the detections, in degrees. Since the injections used single beams, these values approximate the RA and Dec of the beam center at detection.
     - `pulse_width_ms_det` and `pulse_width_ms_inj`: The detected pulse width as reported by the L1 pipeline and the synthetic pulse's injected intrinsic width, in ms. Note that L1 does not record which width bin had the highest SNR detection, so the detected width is reported as 2x the size of the time bins in the detection tree.
     - `spectral_index_det` and `spectral_index_inj`: The detected spectral index as reported by the L1 pipeline and the synthetic pulse's injected spectral index. L1 only reports two possible spectral indices: +3, or -3.
     - `spectral_running_inj`: The synthetic pulse's injected spectral 'running', using the running power-law with which CHIME/FRB models real detections. Note that since intensity data is not saved for injected events and L1 only considers a regular power-law weighting there is no detected value for spectral running.

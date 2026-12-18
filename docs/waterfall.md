@@ -2,9 +2,11 @@
 
 *Author: Pranav Sanghvi*
 
-This tutorial will help you get aquainted with the CHIME/FRB Catalog waterfall data. In this tutorial, the data file `FRB20180725A_waterfall.h5` was used, which contains data for FRB 20180725A. This data can be downloaded from the [CHIME/FRB Open Data Release](https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/files/vault/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/waterfalls/data/FRB20180725A_waterfall.h5). To download additional data, visit the [Canadian Astronomy Data Center](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data).
+A waterfall, or dynamic spectrum, shows how a radio burst's intensity changes with time and frequency. This tutorial uses Catalog 1 data to plot the observed burst and its fitted model, then visualize its calibrated flux.
 
-All of the code provided in this tutorial, is also availaible through the [CHIME/FRB Open Data](https://github.com/chime-frb-open-data/chime-frb-open-data) python package.
+Download [FRB20180725A_waterfall.h5](https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/files/vault/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/waterfalls/data/FRB20180725A_waterfall.h5) from the release archive. More waterfall files are available from the [Canadian Astronomy Data Centre](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data).
+
+Waterfall utilities are also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data). The examples below use h5py, NumPy, SciPy and Matplotlib.
 
 ???+ info ":fontawesome-brands-python: cfod"
 
@@ -15,9 +17,9 @@ All of the code provided in this tutorial, is also availaible through the [CHIME
     wfall.cal_plot(savepath="/some/path")
     ```
 
-## Read hdf5 files
+## Read HDF5 files
 
-The user can use the `file_name` variable to store the name of the file that contains the FRB data to be analyzed. Be sure to follow the instructions for downloading the `hdf5` file for each FRB as desrcibed above. The file should be placed in the same directory as this notebook, or the full path should be specified in `file_name`.
+Place the downloaded file in your working directory or give its full path in `file_name`. Use h5py to open the file and inspect the data products.
 
 ???+ Example
 
@@ -35,7 +37,7 @@ The user can use the `file_name` variable to store the name of the file that con
     >>> ['frb']
     ```
 
-???+ "Metadata"
+???+ example "Metadata"
 
     ```python
     list(data["frb"].keys())
@@ -54,15 +56,15 @@ The user can use the `file_name` variable to store the name of the file that con
 ??? Hint "Metadata Description"
 
     - `extent`: the extent of the waterfall data 
-    - `plot_freq`: The values of the frequecy indices in $\rm{MHz}$
-    - `plot_time`: The value of the time indices in $\rm{\mu s}$
+    - `plot_freq`: The values of the frequency indices in $\rm{MHz}$
+    - `plot_time`: Time sample positions used to construct the plot
     - `wfall`: waterfall data
     - `model_wfall`: waterfall from fitted data 
-    - `spec`: Dynamic Spectrum
-    - `model_spec`: model-fitted dynamic spectrum  
+    - `spec`: Observed frequency spectrum
+    - `model_spec`: Fitted frequency spectrum
     - `ts`: time series data
     - `model_ts`: model-fitted time series 
-    - `caliberated_wfall`: The waterfall data with calibration applied
+    - `calibrated_wfall`: Dynamic spectrum with flux calibration applied
 
 ???+ Example "Unpack the Data"
 
@@ -89,7 +91,8 @@ The user can use the `file_name` variable to store the name of the file that con
     ```
 
 ## Removing the Radio Frequency Interference
-This process sets any frequency channel that has a higher variance than the mean variance (averaged across all frequency channels) to a `NaN` value using `np.nan`. 
+
+Radio frequency interference (RFI) can affect the dynamic spectrum. The example below masks channels based on their variance and spectral values, marks masked data with `NaN` and recomputes the time series.
 
 ???+ Example "RFI Removal"
 
@@ -119,7 +122,7 @@ This process sets any frequency channel that has a higher variance than the mean
 
 ## Determine the Peaks and SNR of the Pulse
 
-Peaks are identified after boxcar convolution.
+The routine searches over normalized boxcar kernels to estimate the peak sample, pulse width and signal-to-noise ratio.
 
 ???+ Example "Pulse Properties"
 
@@ -150,7 +153,7 @@ Peaks are identified after boxcar convolution.
     ```
 
 ## Visualize the Dynamic Spectra
-First and foremost, we need to bin the frequency data before we visualize it.
+Average neighboring frequency channels before plotting so the burst is easier to see. The figure displays the dynamic spectrum alongside the time series, the fitted model and the frequency spectrum.
 
 ???+ Example "Bin Frequency Data"
 
@@ -270,7 +273,7 @@ First and foremost, we need to bin the frequency data before we visualize it.
     ![Waterfall](static/wfall.png)
 
 ## Plotting Calibrated Data
-Within the `hdf5` file is the calibrated waterfall data, allowing one to plot the data as measured in Janskys.
+The file also contains the calibrated waterfall, which allows you to plot flux density in janskys (Jy).
 
 ???+ Example " Extract the Waterfall and Construct the Time Series"
     ```python

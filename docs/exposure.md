@@ -1,9 +1,11 @@
+# Make an Exposure Map
+
 *Author: Pragya Chawla*
 
 
-Below we provide a sample script for creating an exposure map from CHIME/FRB Catalog 1 Data. This example uses the healpy package to project the exposure map onto the 2D plane and serves as an example to create both a high and low resolution exposure maps.
+An exposure map shows how long CHIME/FRB observed each part of the sky. This example uses the Catalog 1 exposure data and healpy to draw the map, look up exposure at a source position and change the map resolution.
 
-This utility is also provided through the [CHIME/FRB Open Data](https://github.com/chime-frb-open-data/chime-frb-open-data) python project. You can find the exposure data in Canfar [here](https://www.canfar.net/storage/vault/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/exposure).
+Download the [Catalog 1 exposure data](https://www.canfar.net/storage/vault/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/exposure) from CANFAR. A rendering utility is also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data).
 
 ???+ info ":fontawesome-brands-python: cfod"
 
@@ -14,11 +16,17 @@ This utility is also provided through the [CHIME/FRB Open Data](https://github.c
     ```
 
 
-![high res image](static/exposure/hires.png)
+## Example exposure maps
 
-![low res image](static/exposure/lowerres.png)
+![High-resolution exposure map](static/exposure/hires.png)
 
-???+ Example "Creating an exposure map for both upper and lower transits"
+![Lower-resolution exposure map](static/exposure/lowerres.png)
+
+## Generate an exposure map
+
+The script includes the transit filenames, converts the exposure values into hours, displays the map and looks up the exposure at FRB 20121102A. It then produces a lower-resolution version.
+
+???+ example "Creating an exposure map for both upper and lower transits"
 
     ```python
     import numpy as np
@@ -64,7 +72,7 @@ This utility is also provided through the [CHIME/FRB Open Data](https://github.c
 
 ???+ hint
 
-    - `nside_out` Varying nside_out parameter below will change the resolution. The nside parameter for the current map is 4096. You can switch to a lower value. However, do not use an nside lower than 512 as you would not be nyquist sampling the CHIME/FRB beam pattern in that case.
-    - `hpxmap` Your HEALpix map will live here.
-    - `hpxmap_dg` Your downgraded HEALpix map will live here.
-    - `hp.mollview` Plots a Mollweide projection of your HEALpix map.
+    - `nside_out` controls resolution. The original map uses `nside = 4096`. Keep the resolution at or above 512 to Nyquist-sample the CHIME/FRB beam pattern.
+    - `hpxmap` holds the original HEALPix map.
+    - `hpxmap_dg` holds the lower-resolution map.
+    - `hp.mollview` displays a Mollweide projection of the map.

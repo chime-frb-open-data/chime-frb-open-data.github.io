@@ -1,5 +1,10 @@
+# Archived Release Code
+
+!!! info "Archived page"
+    These examples accompany the datasets listed in [Archived Data Releases](data-releases.md). For current catalog releases, visit the [CHIME/FRB Public Database](https://chime-frb.ca).
+
 ## Release 01 | [FRBs @ 400MHz](https://arxiv.org/abs/1901.04524)
-For reading `msgpack` data provided in this release, headover to the [CHIME/FRB Open Data](https://github.com/chime-frb-open-data/chime-frb-open-data) Python package. 
+Use the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data) to unpack the MessagePack files from this release.
 
 ??? Example
 
@@ -19,8 +24,7 @@ For reading `msgpack` data provided in this release, headover to the [CHIME/FRB 
         intensity, weights, fpga0s, fpgaNs, binning, rfi_mask, frame0_nanos = ci.unpack_datafiles(fns)
         ```
 
-??? hint
-    where,
+??? info "Returned values"
 
     - `intensity` is a 2D Intensity array.
     - `weights ` are the corresponding 2D array weights to the intensity array.
@@ -28,12 +32,12 @@ For reading `msgpack` data provided in this release, headover to the [CHIME/FRB 
     - `fpgaN (int)` is number of fpga counts in the data chunk read
     - `binning (int)` is the downsampling of the data from the ringbuffer
     - `frame0_nano` is the conversion from fpga timestamp to utc timestamp (Currently not supported.)
-    - `nrfifreq` is the number of frequences masked by the realtime rfi system (Currently not supported.)
+    - `nrfifreq` is the number of frequencies masked by the real-time RFI system (Currently not supported.)
     - `rfi_mask` is currently not supported
 
 
 ## Release 03 | [Periodic FRB](https://arxiv.org/abs/2001.10275)
-The burst dynamic spectra (waterfalls) for this release constitutes of both intensity and baseband data, stored in `npz` files. 
+This release contains dynamic spectra (waterfalls) from both intensity and baseband data, stored in NumPy archive files.
 
 ### Intensity Data
 The waterfalls from intensity data have file names `burst_*_16k_wfall.npz` and are stored at the full resolution of `16,384` frequency channels over 400 MHz with a `0.00098304s` time resolution, dedispersed to `348.82 pc cm-3.`
@@ -41,9 +45,7 @@ The waterfalls from intensity data have file names `burst_*_16k_wfall.npz` and a
 ### Baseband Data
 The waterfalls derived from complex voltage (baseband) data have file names `burst_*_bb_1k_wfall.npz` and are stored at a resolution of 1,024 frequency channels over 400 MHz with time resolution and dedispersed to the DM as in `Extended Data Figure 1` of the paper: {40.96, 40.96, 20.48, 81.92}us and {348.78, 348.82, 348.82, 348.86} pc cm-3. In all cases zapped channels due to RFI are replaced by `np.nan`.
 
-Note that the bursts are too dim too see in individual frequency channels at full resolution. In the paper, we have downsampled the data in frequency for visualization.
-
-Data can be accessed and displayed in Python as, e.g.:
+The bursts are too faint to see in many individual frequency channels. The figures in the paper average adjacent frequency channels for visualization. Use NumPy and Matplotlib to load and plot a file.
 ???+ Example
 
     ```python
@@ -70,13 +72,9 @@ Data can be accessed and displayed in Python as, e.g.:
 
 ## Release 04 | [Galactic Magnetar](https://arxiv.org/abs/2005.10324)
 ### CHIME/FRB Detection
-These files for this data release have names `chimefrb_SGR1935+2154_20200428_B????.npz` where `B????`
-corresponds to the CHIME/FRB beam that recorded that data. The highest S/N detection was made by beam `2067`.
+CHIME/FRB detection files are named `chimefrb_SGR1935+2154_20200428_B????.npz`, with the final digits identifying the detection beam. Beam 2067 recorded the highest signal-to-noise ratio.
 
-The data have a `1024` frequency channels over 400 MHz with time resolution of 
-`0.98304ms` and are dedispersed to `332.7206 pc cm-3`. In all cases zapped 
-channels due to RFI are replaced by `np.nan`. Data can be accessed and 
-displayed in Python as using the following code,
+The data contain 1,024 frequency channels over a 400 MHz bandwidth, with a sampling time of 0.98304 ms. They have been dedispersed to a DM of 332.7206 pc/cm³. Channels masked due to radio frequency interference (RFI) contain `NaN`.
 
 ??? Example
 
@@ -118,7 +116,7 @@ The NumPy arrays stored in the npz files are:
 
 ### Algonquin Radio Observatory Detection
 
-This data has been recorded with the 10-m dish at the Algonquin Radio Observatory and is named, `aro_SGR1935+2154_20200428_baseband.npz`
+The data recorded with the 10-m dish at the Algonquin Radio Observatory are stored in `aro_SGR1935+2154_20200428_baseband.npz`.
 
 The NumPy arrays stored in the npz file are:
 
@@ -129,12 +127,7 @@ The NumPy arrays stored in the npz file are:
     - `DM` : dispersion measure, in pc cm-3, to which the data is coherently dedispersed
 
 
-Note that the DM to which the data has been coherently dispersed, 
-`332.80925424 pc cm-3`, is slightly different than the optimal DM measured by
-CHIME, `332.7206 pc cm-3`.
-
-Below is an example of reading in complex voltages, determining Stokes 
-parameters, and plotting the total intensity:
+The data were coherently dedispersed to 332.80925424 pc/cm³. CHIME measured an optimal DM of 332.7206 pc/cm³. The example below reads the complex voltages, calculates the Stokes parameters and plots the total intensity.
 
 ??? Example
 

@@ -2,6 +2,10 @@
 
 *Authors: Alice Curtin, Sabrina Berger*
 
+!!! tip "Looking for Catalog 2?"
+
+    This tutorial covers Catalog 1. For the newer Catalog 2, see [Read Catalog 2](catalog2/read.md).
+
 Download the First CHIME/FRB Catalog from the [CHIME/FRB Public Database](https://chime-frb.ca/catalogs/catalog1). The examples below show how to read it in Python from a CSV or FITS file. Use the downloaded filename in place of `catalog1.csv` or `catalog1.fits` if they differ.
 
 ## Load the catalog

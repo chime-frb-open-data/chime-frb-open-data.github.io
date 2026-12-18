@@ -107,6 +107,11 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Tutorials:
+    - Catalog 2:
+      - Read Catalog 2: catalog2/read.md
+      - Get Waterfalls and Localizations: catalog2/plots.md
+    - Public API:
+      - Using the JSON API: api.md
     - Catalog 1:
       - Read the Catalog: catalog.md
       - Make an Exposure Map: exposure.md

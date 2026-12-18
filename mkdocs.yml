@@ -1,9 +1,10 @@
 site_name: CHIME/FRB Open Data
+site_url: https://chime-frb-open-data.github.io/
 site_author: Shiny Brar
-site_description: Open Data Releases for CHIME/FRB
+site_description: Community documentation and tutorials for CHIME/FRB public data products
 repo_name: chime-frb-open-data/chime-frb-open-data.github.io
 repo_url: https://github.com/chime-frb-open-data/chime-frb-open-data.github.io
-copyright: Copyright &copy; 2016 - 2020 CHIME/FRB Collaboration
+copyright: Copyright &copy; 2016 - 2026 CHIME/FRB Collaboration
 
 
 theme:
@@ -64,25 +65,25 @@ markdown_extensions:
   - pymdownx.tilde
 
 nav:
-  - Get Started: index.md
-  - Data:
-    - Releases: data-releases.md
-    - Formats: data-formats.md
-  # - Code: code.md
-  # - Papers:
-  #   - Scientific: scientific.md
-  #   - Technical: technical.md
-  - VOEvents: 
-    - Welcome: voevents.md
-    - FAQs: voevents-faq.md
-    - Presentation Slides: static/CHIMEFRB_VOEvent_Service_for_External_Subscribers.pdf
-    - Notebook Tutorial: https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/blob/929acb72c0f0ce370ff414ba22f303c367fca81d/docs/notebooks/chimefrb_voevent_tutorial.ipynb
-  - Tutorials :
+  - Home: index.md
+  - Tutorials:
     - Catalog 1:
       - Read the Catalog: catalog.md
       - Make an Exposure Map: exposure.md
       - Make a Localization Plot: localization.md
       - Make a Waterfall Plot: waterfall.md
-    - Read the Injection Data: injections.md
-    - Use the CHIME/FRB Beam Model: beam-model.md 
-    - Previous Releases: code.md
+    - Injections:
+      - Read the Injection Data: injections.md
+    - Beam Model:
+      - Using the CHIME/FRB Beam Model: beam-model.md
+  - VOEvents:
+    - Overview: voevents.md
+    - FAQ: voevents-faq.md
+    - Presentation Slides: static/CHIMEFRB_VOEvent_Service_for_External_Subscribers.pdf
+    - Notebook Tutorial: https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/blob/929acb72c0f0ce370ff414ba22f303c367fca81d/docs/notebooks/chimefrb_voevent_tutorial.ipynb
+  - Reference:
+    - Data Formats: data-formats.md
+  - Archive:
+    - Archived Data Releases: data-releases.md
+    - Archived Release Code: code.md
+  - Public Database: https://chime-frb.ca

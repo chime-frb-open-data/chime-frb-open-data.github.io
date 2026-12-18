@@ -1,4 +1,4 @@
-/* CHIME/FRB Open Data theme
+/* CHIME/FRB Docs theme
  *
  * Colours, type and shapes follow chime-frb.ca: IBM Plex, a deep
  * blue-green canvas, sage signal accents and a single warm highlight.
@@ -224,6 +224,7 @@
   line-height: 1.6;
   letter-spacing: .13em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--cfod-fg-2);
 }
 
@@ -255,13 +256,14 @@
   }
 }
 
-@media screen and (max-width: 59.984375em) {
+/* The page title shown on scroll needs room beside the wordmark. */
+@media screen and (max-width: 68.734375em) {
   .md-header__title {
     visibility: hidden;
   }
 }
 
-@media screen and (max-width: 26em) {
+@media screen and (max-width: 29.984375em) {
   .cfod-brand__label {
     display: none;
   }

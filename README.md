@@ -7,17 +7,17 @@
   </picture>
 </a>
 
-# CHIME/FRB Open Data
+# CHIME/FRB Docs
 
-Documentation and tutorials for the public data products<br>
-of the CHIME/FRB Collaboration.
+Tutorials, references and community discussion for the<br>
+public data products of the CHIME/FRB Collaboration.
 
 [![Documentation](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/actions/workflows/docs.yml/badge.svg)](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/actions/workflows/docs.yml)
 [![Release](https://img.shields.io/github/v/release/chime-frb-open-data/chime-frb-open-data.github.io?label=release&color=3f51b5)](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/releases)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fchime-frb-open-data.github.io&label=website)](https://chime-frb-open-data.github.io)
 [![License](https://img.shields.io/github/license/chime-frb-open-data/chime-frb-open-data.github.io?color=blue)](LICENSE)
 
-**[Documentation](https://chime-frb-open-data.github.io)** ·
+**[Docs](https://chime-frb-open-data.github.io)** ·
 **[Public Database](https://chime-frb.ca)** ·
 **[Community](https://github.com/chime-frb-open-data/community)**
 
@@ -27,7 +27,7 @@ of the CHIME/FRB Collaboration.
 
 ## About
 
-This repository contains the source for [chime-frb-open-data.github.io](https://chime-frb-open-data.github.io), the documentation site for public data products released by the [CHIME/FRB Collaboration](https://chime-frb.ca). It provides tutorials, data format descriptions and analysis examples to support the use of these data by the scientific community.
+This repository contains the source for [CHIME/FRB Docs](https://chime-frb-open-data.github.io), the documentation site for public data products released by the [CHIME/FRB Collaboration](https://chime-frb.ca). It provides tutorials, data format descriptions and analysis examples to support the use of these data by the scientific community.
 
 The data products themselves, including the FRB catalogs, the public API and citation information, are hosted on the **[CHIME/FRB Public Database](https://chime-frb.ca)**.
 

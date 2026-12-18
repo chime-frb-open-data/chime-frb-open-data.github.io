@@ -1,6 +1,6 @@
 [project]
 name = "chime-frb-open-data.github.io"
-version = "2021.10"
+version = "2026.12.0"
 description = "CHIME/FRB Docs"
 authors = [
     { name = "Shiny Brar", email = "charanjotbrar@gmail.com" },

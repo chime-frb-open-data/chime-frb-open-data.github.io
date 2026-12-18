@@ -9,22 +9,58 @@ copyright: Copyright &copy; 2016 - 2026 CHIME/FRB Collaboration
 
 theme:
   name: material
+  custom_dir: overrides
+  # Colours are defined in docs/assets/stylesheets/extra.css, after
+  # chime-frb.ca. Fonts (IBM Plex) load in overrides/main.html.
   palette:
-    scheme: default
-    primary: indigo
-    accent: blue
-  font:
-    text: Roboto
-    code: Roboto Mono
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  font: false
   language: en
   features:
+    - content.code.copy
+    - navigation.footer
     - navigation.instant
+    - navigation.instant.progress
+    - navigation.path
+    - navigation.sections
     - navigation.tabs
-  logo: static/chime-frb-logo-small.png
-  favicon: material/chess
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  favicon: assets/images/favicon.svg
 
 plugins:
   - search
+
+extra:
+  generator: false
+  social:
+    - icon: material/database-outline
+      link: https://chime-frb.ca
+      name: CHIME/FRB Public Database
+    - icon: fontawesome/brands/github
+      link: https://github.com/chime-frb-open-data
+      name: CHIME/FRB Open Data on GitHub
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/external-links.js
 
 # Extensions
 markdown_extensions:
@@ -45,6 +81,9 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      options:
+        custom_icons:
+          - overrides/.icons
   - pymdownx.highlight:
       use_pygments: true
       linenums_style: pymdownx.inline
@@ -59,7 +98,8 @@ markdown_extensions:
   - pymdownx.snippets:
       check_paths: true
   - pymdownx.superfences
-  - pymdownx.tabbed
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true
   - pymdownx.tilde

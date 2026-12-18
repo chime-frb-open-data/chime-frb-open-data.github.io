@@ -1,23 +1,52 @@
-![](static/chime-frb-logo.png){: style="height:120px;width:120px", align="left"}
+---
+template: home.html
+hide:
+  - navigation
+  - toc
+---
 
+## Guides and references
 
-Welcome to open data releases for the [Canadian Hydrogen Intensity Mapping Experiment](https://chime-experiment.ca/en) / [Fast Radio Bursts](https://chime-experiment.ca/en#a5).
-<br>
-The purpose of this website is to be the central resource for providing access to the data and accompanying code snippets required to get the community started on exploring the CHIME/FRB datasets.
-<br>
-<br>
-<br>
-<center>
-[:material-download: Releases](data-releases.md){: .md-button .md-button--primary } 
-[:material-code-braces: Tutorials](catalog.md){: .md-button .md-button--primary }
-[:octicons-repo-push-16: VOEvents](voevents.md){: .md-button .md-button--primary }
-[:fontawesome-brands-python: Package](https://github.com/chime-frb-open-data/chime-frb-open-data){: .md-button .md-button--primary }
-[:material-account-supervisor: Support](https://github.com/chime-frb-open-data/community/discussions){: .md-button .md-button--primary }
+Learn how to read CHIME/FRB catalogs, work with the supporting data and use the public API. Catalogs, downloads and citation information are available on the [CHIME/FRB Public Database](https://chime-frb.ca).
 
-</center>
+<div class="grid cards cfod-cards" markdown>
 
-<br>
-<br>
+-   :material-chart-scatter-plot: __Tutorials__
 
-???+ note
-     You may use the data presented in this website for publications; however, we ask that you cite the relevant CHIME/FRB Collaboration papers. 
+    Read catalogs in Python, query the API, and make your own waterfall, localization or exposure plots.
+
+    [Read Catalog 2](catalog2/read.md) · [Use the public API](api.md)
+
+-   :material-broadcast: __VOEvent Service__
+
+    Subscribe to real-time FRB alerts and learn how to interpret the events.
+
+    [VOEvent overview](voevents.md)
+
+-   :material-file-tree-outline: __Data Formats__
+
+    Learn which file formats CHIME/FRB uses and how to read them.
+
+    [Data formats](data-formats.md)
+
+-   :material-archive-outline: __Archive__
+
+    Data and code released alongside earlier CHIME/FRB publications, kept for reference.
+
+    [Archived data releases](data-releases.md)
+
+-   :fontawesome-brands-python: __cfod Python package__
+
+    A Python package for reading and analyzing CHIME/FRB public data products.
+
+    [chime-frb-open-data](https://github.com/chime-frb-open-data/chime-frb-open-data)
+
+-   :material-account-group-outline: __Community__
+
+    Questions, discussion and feedback from users of CHIME/FRB data.
+
+    [Community repository](https://github.com/chime-frb-open-data/community)
+
+</div>
+
+When using CHIME/FRB data in a publication, please cite the relevant papers listed with the release.

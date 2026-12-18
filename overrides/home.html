@@ -1,0 +1,30 @@
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+  <section class="cfod-hero" aria-labelledby="cfod-hero-title">
+    <div class="cfod-hero__inner md-grid">
+      <h1 id="cfod-hero-title" class="cfod-hero__title">
+        CHIME/FRB <span class="cfod-hero__title-soft">Open Data</span>
+      </h1>
+      <p class="cfod-hero__lead">
+        Tutorials, data format references and analysis examples for the
+        public data products and services of the CHIME/FRB Collaboration.
+      </p>
+      <div class="cfod-hero__actions">
+        <a class="cfod-button cfod-button--primary" href="{{ 'catalog2/read/' | url }}">Start with the tutorials</a>
+        <a class="cfod-button" href="https://chime-frb.ca">CHIME/FRB Public Database</a>
+      </div>
+      <p class="cfod-hero__note">
+        Publications using CHIME/FRB data should cite the corresponding
+        CHIME/FRB Collaboration papers.
+        <a href="https://chime-frb.ca/about#cite">How to cite</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}
+
+{#- The hero carries the page title, so the content starts directly. -#}
+{% block content %}
+  {{ page.content }}
+{% endblock %}

@@ -12,4 +12,65 @@
 {% block extrahead %}
   <link rel="icon" type="image/png" sizes="32x32" href="{{ 'assets/images/favicon-32.png' | url }}">
   <link rel="apple-touch-icon" href="{{ 'assets/images/apple-touch-icon.png' | url }}">
+
+  {#- Share previews (Open Graph, X) and schema.org data. Titles and
+      descriptions come from each page's front matter. -#}
+  {%- set meta = page.meta if page and page.meta else {} -%}
+  {%- set description = meta.description or config.site_description -%}
+  {%- if page and page.is_homepage or not page -%}
+    {%- set share_title = config.site_name -%}
+  {%- else -%}
+    {%- set share_title = meta.title or page.title | striptags -%}
+  {%- endif -%}
+  {%- set share_image = config.site_url ~ "assets/images/social-card.png" -%}
+  {%- set share_alt = "CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data." -%}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="{{ share_title | e }}">
+  <meta property="og:description" content="{{ description | e }}">
+  {%- if page and page.canonical_url %}
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  {%- endif %}
+  <meta property="og:image" content="{{ share_image }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ share_alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title | e }}">
+  <meta name="twitter:description" content="{{ description | e }}">
+  <meta name="twitter:image" content="{{ share_image }}">
+  <meta name="twitter:image:alt" content="{{ share_alt }}">
+
+  {%- set organization = {
+    "@type": "ResearchOrganization",
+    "@id": "https://chime-frb.ca/#organization",
+    "name": "CHIME/FRB Collaboration",
+    "url": "https://chime-frb.ca"
+  } -%}
+  {%- if page and page.is_homepage %}
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": config.site_url ~ "#website",
+    "name": config.site_name,
+    "url": config.site_url,
+    "description": description,
+    "inLanguage": "en",
+    "publisher": organization
+  } | tojson }}</script>
+  {%- elif page and page.canonical_url %}
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": share_title,
+    "description": description,
+    "url": page.canonical_url,
+    "image": share_image,
+    "inLanguage": "en",
+    "isPartOf": {"@id": config.site_url ~ "#website"},
+    "publisher": organization
+  } | tojson }}</script>
+  {%- endif %}
 {% endblock %}

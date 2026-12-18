@@ -45,6 +45,38 @@ theme:
 
 plugins:
   - search
+  # /llms.txt and /llms-full.txt for AI agents
+  - llmstxt:
+      markdown_description: >-
+        Python tutorials and references for the public data of the CHIME/FRB
+        Collaboration. The catalogs, burst pages, downloads and the read-only
+        JSON API are on the CHIME/FRB Public Database at https://chime-frb.ca,
+        described in https://chime-frb.ca/llms.txt. Cite the papers listed with
+        each catalog when you use its data.
+      full_output: llms-full.txt
+      autoclean: false
+      preprocess: hooks/llmstxt.py
+      sections:
+        Catalog 2:
+          - catalog2/read.md: Load the catalog files into pandas
+          - catalog2/plots.md: A burst's waterfall and localization, from the API and the raw HDF5 data
+        Public API:
+          - api.md: Querying, filtering, paging and versions in Python
+        Catalog 1:
+          - catalog.md: Load the catalog files
+          - exposure.md: Exposure maps with healpy
+          - localization.md: Localization regions in sky coordinates
+          - waterfall.md: Waterfalls and burst models from the HDF5 files
+          - injections.md: The synthetic burst population and injected bursts
+          - beam-model.md: The CHIME/FRB beam model
+        VOEvents:
+          - voevents.md: Real-time FRB alerts
+          - voevents-faq.md: Subscribing, troubleshooting and interpreting alerts
+        Reference:
+          - data-formats.md: msgpack, filterbank and NumPy data formats
+        Optional:
+          - data-releases.md: Datasets from earlier CHIME/FRB publications
+          - code.md: Python examples for the archived datasets
 
 extra:
   generator: false
@@ -87,6 +119,7 @@ markdown_extensions:
           - overrides/.icons
   - pymdownx.highlight:
       use_pygments: true
+      pygments_lang_class: true
       linenums_style: pymdownx.inline
   - pymdownx.inlinehilite
   - pymdownx.keys

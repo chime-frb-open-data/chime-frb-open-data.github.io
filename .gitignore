@@ -1,3 +1,4 @@
 .vscode/
 .claude/
 .codex/
+__pycache__/

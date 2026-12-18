@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Use the CHIME/FRB beam model from the First CHIME/FRB Catalog to compute the telescope's response across sky positions and frequencies.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/beam-model/">
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Using the CHIME/FRB Beam Model">
+  <meta property="og:description" content="Use the CHIME/FRB beam model from the First CHIME/FRB Catalog to compute the telescope&#39;s response across sky positions and frequencies.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/beam-model/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Using the CHIME/FRB Beam Model">
+  <meta name="twitter:description" content="Use the CHIME/FRB beam model from the First CHIME/FRB Catalog to compute the telescope&#39;s response across sky positions and frequencies.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Use the CHIME/FRB beam model from the First CHIME/FRB Catalog to compute the telescope\u0027s response across sky positions and frequencies.", "headline": "Using the CHIME/FRB Beam Model", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/beam-model/"}</script>
 
   </head>
   
@@ -1806,7 +1822,7 @@ will assign a higher declination than the actual source.</li>
 <p><strong>Hint:</strong> to get the most accurate CHIME/FRB-specific values, use the <code>chime-frb-constants</code> package, installable via <code>pip install chime-frb-constants</code>.</p>
 <details class="example" open="open">
 <summary>Beam coordinates</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">chime_frb_constants</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cfbm</span>
 
@@ -1844,7 +1860,7 @@ will assign a higher declination than the actual source.</li>
 <p>You can also specify a source by its right ascension (RA), declination and observation time. The <code>cfbm.get_position_from_equatorial</code> function converts sky coordinates to the beam grid, and <code>cfbm.get_equatorial_from_position</code> performs the reverse conversion.</p>
 <details class="example" open="open">
 <summary>Sky coordinates</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">chime_frb_constants</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cfbm</span>
@@ -1877,6 +1893,9 @@ will assign a higher declination than the actual source.</li>
 
 
 
+
+  
+  
 
 
 

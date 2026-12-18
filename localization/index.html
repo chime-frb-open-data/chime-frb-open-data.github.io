@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Read CHIME/FRB Catalog 1 localization data, select a confidence region and plot it in sky coordinates.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/localization/">
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Make a Localization Plot">
+  <meta property="og:description" content="Read CHIME/FRB Catalog 1 localization data, select a confidence region and plot it in sky coordinates.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/localization/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Make a Localization Plot">
+  <meta name="twitter:description" content="Read CHIME/FRB Catalog 1 localization data, select a confidence region and plot it in sky coordinates.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Read CHIME/FRB Catalog 1 localization data, select a confidence region and plot it in sky coordinates.", "headline": "Make a Localization Plot", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/localization/"}</script>
 
   </head>
   
@@ -1823,7 +1839,7 @@
 <p>Plotting utilities are also available in the <a href="https://github.com/chime-frb-open-data/chime-frb-open-data">CHIME/FRB Open Data Python package</a>.</p>
 <details class="info" open="open">
 <summary><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg></span> cfod</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod.routines</span><span class="w"> </span><span class="kn">import</span> <span class="n">localizer</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod.routines</span><span class="w"> </span><span class="kn">import</span> <span class="n">localizer</span>
 <span class="n">localize</span> <span class="o">=</span> <span class="n">localizer</span><span class="o">.</span><span class="n">Localize</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="err">`</span><span class="n">FRB20180725A_localization</span><span class="o">.</span><span class="n">h5</span><span class="err">`</span><span class="p">)</span>
 <span class="n">localize</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 <span class="n">localize</span><span class="o">.</span><span class="n">countours</span><span class="p">()</span>
@@ -1834,7 +1850,7 @@
 <p>The HDF5 files contain several representations of the underlying probability distribution. Download a localization file from the <a href="https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data">Catalog 1 release archive</a>, and replace <code>example.h5</code> in the example with your local filename. The helper below summarizes the file structure.</p>
 <details class="example" open="open">
 <summary>Example</summary>
-<div class="highlight"><pre><span></span><code><span class="c1"># Load in packages</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># Load in packages</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">h5</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">healpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hp</span>
@@ -1880,13 +1896,13 @@
 <p>The file's root attributes identify the burst and give its reported position, coordinate system, and Galactic coordinates.</p>
 <details class="example" open="open">
 <summary>ROOT</summary>
-<div class="highlight"><pre><span></span><code>describe(f['/']) # See hint 1
+<div class="language-text highlight"><pre><span></span><code>describe(f['/']) # See hint 1
 f['healpix'].attrs['comments'] # See hints below
 </code></pre></div>
 </details>
 <details class="hint">
 <summary>Hint</summary>
-<div class="highlight"><pre><span></span><code>The output from the first line above should be:
+<div class="language-text highlight"><pre><span></span><code>The output from the first line above should be:
   attrs: {
     tns_name: FRB20181224D
     ra: 182.45
@@ -1913,7 +1929,7 @@ contours/
 </details>
 <details class="hint">
 <summary>Hint</summary>
-<div class="highlight"><pre><span></span><code>The output from the second line above should be:
+<div class="language-text highlight"><pre><span></span><code>The output from the second line above should be:
 array(['Sparse representation of a HEALPix map.',
        'ipix := pixel indices (given nside and ordering scheme).',
        'CL := confidence level. Any pixel with a CL less than',
@@ -1924,13 +1940,13 @@ array(['Sparse representation of a HEALPix map.',
 <p>The sparse HEALPix map omits pixels with effectively zero probability, which typically removes about 99.99% of the sky. It uses the same resolution as the exposure maps (<code>nside = 4096</code>, approximately 0.7 square arcminutes per pixel).</p>
 <details class="example" open="open">
 <summary>HEALPix</summary>
-<div class="highlight"><pre><span></span><code>describe(f['/healpix'])
+<div class="language-text highlight"><pre><span></span><code>describe(f['/healpix'])
 </code></pre></div>
 </details>
 <details class="hint">
 <summary>Hint</summary>
 <p>The example output describes the two arrays and their conventions.
-<div class="highlight"><pre><span></span><code>/healpix
+<div class="language-text highlight"><pre><span></span><code>/healpix
 
   attrs: {
     nside: 4096
@@ -1949,7 +1965,7 @@ array(['Sparse representation of a HEALPix map.',
 <h3 id="sampling-the-localization-region">Sampling the Localization Region<a class="headerlink" href="#sampling-the-localization-region" title="Permanent link">&para;</a></h3>
 <details class="example" open="open">
 <summary>Example usage of HEALPix</summary>
-<div class="highlight"><pre><span></span><code>nside = f['healpix'].attrs['nside']
+<div class="language-text highlight"><pre><span></span><code>nside = f['healpix'].attrs['nside']
 ipix, CL = f['healpix/ipix'][()], f['healpix/CL'][()]
 
 # example 1: get locations of pixels within 90% confidence bounds
@@ -1965,12 +1981,12 @@ ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
 <p>The gnomonic projection maps the localization region onto a tangent plane centered on the beam with the highest signal-to-noise ratio. It is useful for visualizing the degree-scale uncertainty regions.</p>
 <details class="example" open="open">
 <summary>PROJECTION</summary>
-<div class="highlight"><pre><span></span><code>describe(f['/projection'])
+<div class="language-text highlight"><pre><span></span><code>describe(f['/projection'])
 </code></pre></div>
 </details>
 <details class="hint">
 <summary>Hint</summary>
-<div class="highlight"><pre><span></span><code>/projection
+<div class="language-text highlight"><pre><span></span><code>/projection
 
   attrs: {
     clon: 182.44863891601562
@@ -1992,7 +2008,7 @@ ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
 <h3 id="making-a-localization-plot">Making a Localization Plot<a class="headerlink" href="#making-a-localization-plot" title="Permanent link">&para;</a></h3>
 <details class="example" open="open">
 <summary>Example</summary>
-<div class="highlight"><pre><span></span><code><span class="n">hdr</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s1">'projection'</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">hdr</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s1">'projection'</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
 <span class="n">CL</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s1">'projection/data'</span><span class="p">][:]</span>
 <span class="n">extent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="n">hdr</span><span class="p">[</span><span class="s1">'xsize'</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">hdr</span><span class="p">[</span><span class="s1">'xsize'</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> 
                     <span class="o">-</span><span class="n">hdr</span><span class="p">[</span><span class="s1">'ysize'</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">hdr</span><span class="p">[</span><span class="s1">'ysize'</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">])</span><span class="o">*</span><span class="n">hdr</span><span class="p">[</span><span class="s1">'reso'</span><span class="p">]</span><span class="o">/</span><span class="mi">60</span>
@@ -2022,13 +2038,13 @@ ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
 <h3 id="contours">Contours<a class="headerlink" href="#contours" title="Permanent link">&para;</a></h3>
 <details class="example" open="open">
 <summary>Example</summary>
-<div class="highlight"><pre><span></span><code>describe(f['/contours'], recurse=True)
+<div class="language-text highlight"><pre><span></span><code>describe(f['/contours'], recurse=True)
 </code></pre></div>
 </details>
 <details class="hint">
 <summary>Hint</summary>
 <p>The output shows the arrays for the different confidence levels. Each labelled island has its own set of contour coordinates.</p>
-<div class="highlight"><pre><span></span><code>/contours
+<div class="language-text highlight"><pre><span></span><code>/contours
 
   attrs: {
     comments:
@@ -2072,7 +2088,7 @@ ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
 <h3 id="making-a-contour-plot">Making a Contour Plot<a class="headerlink" href="#making-a-contour-plot" title="Permanent link">&para;</a></h3>
 <details class="example" open="open">
 <summary>Example</summary>
-<div class="highlight"><pre><span></span><code><span class="c1"># example 0: getting points</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># example 0: getting points</span>
 <span class="n">ra</span><span class="p">,</span> <span class="n">dec</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s1">'contours/68/A'</span><span class="p">]</span>
 
 <span class="c1"># example 2: plotting contours</span>
@@ -2099,6 +2115,9 @@ ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
 
 
 
+
+  
+  
 
 
 

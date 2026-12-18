@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Query CHIME/FRB catalogs from Python with the read-only public JSON API: list catalogs, filter and page through bursts, pin versions and handle errors.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/api/">
@@ -29,7 +29,7 @@
     
     
       
-        <title>Using the JSON API - CHIME/FRB Docs</title>
+        <title>Public API - CHIME/FRB Docs</title>
       
     
     
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Public API">
+  <meta property="og:description" content="Query CHIME/FRB catalogs from Python with the read-only public JSON API: list catalogs, filter and page through bursts, pin versions and handle errors.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/api/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Public API">
+  <meta name="twitter:description" content="Query CHIME/FRB catalogs from Python with the read-only public JSON API: list catalogs, filter and page through bursts, pin versions and handle errors.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Query CHIME/FRB catalogs from Python with the read-only public JSON API: list catalogs, filter and page through bursts, pin versions and handle errors.", "headline": "Public API", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/api/"}</script>
 
   </head>
   
@@ -117,7 +133,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Using the JSON API
+              Public API
             
           </span>
         </div>
@@ -1870,7 +1886,7 @@
 <h2 id="make-your-first-request">Make your first request<a class="headerlink" href="#make-your-first-request" title="Permanent link">&para;</a></h2>
 <p>All endpoints start with <code>https://chime-frb.ca/api/v1</code>. The examples on this page use Python and the <code>requests</code> library.</p>
 <p>Start by listing the published catalogs and their latest versions.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 
 <span class="n">API</span> <span class="o">=</span> <span class="s2">"https://chime-frb.ca/api/v1"</span>
 
@@ -1886,7 +1902,7 @@
 <h2 id="search-and-filter-a-catalog">Search and filter a catalog<a class="headerlink" href="#search-and-filter-a-catalog" title="Permanent link">&para;</a></h2>
 <p>The <code>/bursts</code> endpoint returns catalog entries a page at a time. Use query parameters to narrow your search or select the measurements you need.</p>
 <p>This example finds entries associated with the repeating source FRB 20180916B, sorted by arrival time.</p>
-<div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">API</span><span class="si">}</span><span class="s2">/catalogs/catalog2/bursts"</span><span class="p">,</span>
     <span class="n">params</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"q"</span><span class="p">:</span> <span class="s2">"FRB20180916B"</span><span class="p">,</span>
@@ -1952,7 +1968,7 @@
 </table>
 <h2 id="look-up-an-individual-burst">Look up an individual burst<a class="headerlink" href="#look-up-an-individual-burst" title="Permanent link">&para;</a></h2>
 <p>Append a burst's Transient Name Server (TNS) name to the endpoint. The name is case-insensitive and spaces are optional.</p>
-<div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">API</span><span class="si">}</span><span class="s2">/catalogs/catalog2/bursts/FRB20180725A"</span><span class="p">,</span>
     <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"version"</span><span class="p">:</span> <span class="s2">"20251231"</span><span class="p">},</span>
     <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
@@ -1967,7 +1983,7 @@
 <h2 id="fetch-a-full-catalog">Download a full catalog<a class="headerlink" href="#fetch-a-full-catalog" title="Permanent link">&para;</a></h2>
 <p>Follow <code>links.next</code> until it is <code>None</code> (JSON <code>null</code>). Each next-page URL already includes the query parameters from your request.</p>
 <p>For reproducible research, specify the catalog version. Use the same version when you return to an analysis after a new catalog release.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">requests.adapters</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPAdapter</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">requests.adapters</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPAdapter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib3.util.retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Retry</span>
 
 
@@ -1998,7 +2014,7 @@
     <span class="k">return</span> <span class="n">rows</span>
 </code></pre></div>
 <p>For example, retrieve the complete release as a Pandas DataFrame.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">bursts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">fetch_catalog</span><span class="p">(</span><span class="s2">"catalog2"</span><span class="p">,</span> <span class="s2">"20251231"</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">bursts</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
@@ -2006,7 +2022,7 @@
 <p>Pass <code>fields=["ra", "dec", "dm_fitb"]</code> if your analysis only requires those columns. The helper retries transient server errors and checks that all expected rows were received.</p>
 <details class="example">
 <summary>Save a local copy for later analyses</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"catalog2-20251231.json"</span><span class="p">)</span>
@@ -2019,7 +2035,7 @@
 </details>
 <h3 id="download-a-release-file-directly">Download a release file directly<a class="headerlink" href="#download-a-release-file-directly" title="Permanent link">&para;</a></h3>
 <p>A catalog's metadata includes links to its published files. If you need the entire CSV, download it directly from that list.</p>
-<div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">API</span><span class="si">}</span><span class="s2">/catalogs/catalog2"</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"version"</span><span class="p">:</span> <span class="s2">"20251231"</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span>
 <span class="p">)</span>
 <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
@@ -2098,6 +2114,9 @@
 
 
 
+
+  
+  
 
 
 

@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Answers about the CHIME/FRB VOEvent Service: how to subscribe, troubleshooting connections, retractions, localization accuracy and crediting alerts.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/voevents-faq/">
@@ -29,7 +29,7 @@
     
     
       
-        <title>FAQ - CHIME/FRB Docs</title>
+        <title>VOEvent FAQ - CHIME/FRB Docs</title>
       
     
     
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="VOEvent FAQ">
+  <meta property="og:description" content="Answers about the CHIME/FRB VOEvent Service: how to subscribe, troubleshooting connections, retractions, localization accuracy and crediting alerts.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/voevents-faq/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VOEvent FAQ">
+  <meta name="twitter:description" content="Answers about the CHIME/FRB VOEvent Service: how to subscribe, troubleshooting connections, retractions, localization accuracy and crediting alerts.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Answers about the CHIME/FRB VOEvent Service: how to subscribe, troubleshooting connections, retractions, localization accuracy and crediting alerts.", "headline": "VOEvent FAQ", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/voevents-faq/"}</script>
 
   </head>
   
@@ -117,7 +133,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              FAQ
+              VOEvent FAQ
             
           </span>
         </div>
@@ -1652,9 +1668,19 @@
 
 <h1 id="frequently-asked-questions">Frequently Asked Questions<a class="headerlink" href="#frequently-asked-questions" title="Permanent link">&para;</a></h1>
 <h2 id="common-questions">Common Questions<a class="headerlink" href="#common-questions" title="Permanent link">&para;</a></h2>
-<details class="help">
-<summary>How do I connect to the CHIME/FRB VOEvent Service?</summary>
-<p>The service requires a free subscription. To request one, open an issue in the <a href="https://github.com/chime-frb-open-data/community/issues">CHIME/FRB community repository</a> or contact us at <a href="mailto:chimefrb@gmail.com">chimefrb@gmail.com</a>.</p>
+<details class="help" open="open">
+<summary>How do I subscribe to the CHIME/FRB VOEvent Service?</summary>
+<p>Subscriptions are free and, for now, set up by hand. Email the details below to <a href="mailto:chimefrb@gmail.com">chimefrb@gmail.com</a>, or open an issue in the <a href="https://github.com/chime-frb-open-data/community/issues">CHIME/FRB community repository</a>, and we will add you to the service.</p>
+<ul>
+<li><strong>Full name</strong></li>
+<li><strong>Affiliation</strong>: your institution, or independent researcher</li>
+<li><strong>Location</strong>: city and country</li>
+<li><strong>Contact email</strong></li>
+<li><strong>Public IP address</strong> of the machine running your VOEvent broker, for the Comet XML stream. It must be reachable from outside any local router or firewall.</li>
+<li><strong>Delivery preference</strong>: how you want to receive alerts, such as the Comet XML stream</li>
+</ul>
+<p>GitHub issues are public. If you prefer not to post your email and IP address there, send them by email instead.</p>
+<p>Allow at least three working days for activation. A web form for subscriptions is on the way and will replace this process.</p>
 </details>
 <details class="help">
 <summary>We just received a VOEvent, is it a FRB?</summary>
@@ -1679,22 +1705,22 @@
 <p>If you have trouble connecting to the service, check each of the following in order.</p>
 <details class="note" open="open">
 <summary>Request Subscription</summary>
-<p>Confirm that your subscription is active. You should have received a receipt at the address used to submit the subscription form.</p>
+<p>Confirm that we have set up your subscription. If you have not heard back, email <a href="mailto:chimefrb@gmail.com">chimefrb@gmail.com</a>.</p>
 </details>
 <details class="note" open="open">
 <summary>Activation Time</summary>
-<p>Allow at least three working days after submitting your request for CHIME/FRB to activate the subscription.</p>
+<p>Allow at least three working days after sending your request for CHIME/FRB to activate the subscription.</p>
 </details>
 <details class="note" open="open">
 <summary>Valid IP Address</summary>
-<p>Verify that the VOEvent broker uses the same IP address you provided in the subscription form. The address must be publicly reachable, with the broker accessible outside any local router or firewall.</p>
+<p>Verify that the VOEvent broker uses the same IP address you gave in your subscription request. The address must be publicly reachable, with the broker accessible outside any local router or firewall.</p>
 </details>
 </details>
 <details class="help">
 <summary>Further Problems</summary>
 <p>Open an issue in the <a href="https://github.com/chime-frb-open-data/community/issues">CHIME/FRB community repository</a> describing the problem. Include the following diagnostic information.</p>
 <ul>
-<li>Subscriber details: email address, name, and academic association you gave when filling the subscription form</li>
+<li>Subscriber details: the name, contact email and affiliation in your subscription request</li>
 <li>Operating System (e.g. Linux)</li>
 <li>VOEvent broker software and version (e.g. Comet v 3.1.0)</li>
 <li>Screenshots or code captures of any messages that your broker reports while trying to subscribe. To obtain detailed diagnostic information, run your VOEvent broker in non-demonized mode and high verbosity - for example, see Comet documentation <a href="https://comet.transientskp.org/en/stable/usage/broker.html#invoking-comet">here</a>.</li>
@@ -1747,6 +1773,9 @@
 
 
 
+
+  
+  
 
 
 

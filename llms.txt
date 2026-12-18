@@ -1,0 +1,38 @@
+# CHIME/FRB Docs
+
+> Tutorials and documentation for CHIME/FRB public data, including the catalogs, the public API, VOEvents and data formats.
+
+Python tutorials and references for the public data of the CHIME/FRB Collaboration. The catalogs, burst pages, downloads and the read-only JSON API are on the CHIME/FRB Public Database at https://chime-frb.ca, described in https://chime-frb.ca/llms.txt. Cite the papers listed with each catalog when you use its data.
+
+## Catalog 2
+
+- [Read Catalog 2](https://docs.chime-frb.ca/catalog2/read/index.md): Load the catalog files into pandas
+- [Get Waterfalls and Localizations](https://docs.chime-frb.ca/catalog2/plots/index.md): A burst's waterfall and localization, from the API and the raw HDF5 data
+
+## Public API
+
+- [Using the JSON API](https://docs.chime-frb.ca/api/index.md): Querying, filtering, paging and versions in Python
+
+## Catalog 1
+
+- [Read the Catalog](https://docs.chime-frb.ca/catalog/index.md): Load the catalog files
+- [Make an Exposure Map](https://docs.chime-frb.ca/exposure/index.md): Exposure maps with healpy
+- [Make a Localization Plot](https://docs.chime-frb.ca/localization/index.md): Localization regions in sky coordinates
+- [Make a Waterfall Plot](https://docs.chime-frb.ca/waterfall/index.md): Waterfalls and burst models from the HDF5 files
+- [Read the Injection Data](https://docs.chime-frb.ca/injections/index.md): The synthetic burst population and injected bursts
+- [Using the CHIME/FRB Beam Model](https://docs.chime-frb.ca/beam-model/index.md): The CHIME/FRB beam model
+
+## VOEvents
+
+- [Overview](https://docs.chime-frb.ca/voevents/index.md): Real-time FRB alerts
+- [FAQ](https://docs.chime-frb.ca/voevents-faq/index.md): Subscribing, troubleshooting and interpreting alerts
+
+## Reference
+
+- [Data Formats](https://docs.chime-frb.ca/data-formats/index.md): msgpack, filterbank and NumPy data formats
+
+## Optional
+
+- [Archived Data Releases](https://docs.chime-frb.ca/data-releases/index.md): Datasets from earlier CHIME/FRB publications
+- [Archived Release Code](https://docs.chime-frb.ca/code/index.md): Python examples for the archived datasets
+

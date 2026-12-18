@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Load the Second CHIME/FRB Catalog into pandas from CSV, JSON, FITS or NumPy files, work with its burst measurements and flags, and find repeating sources.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/catalog2/read/">
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Read Catalog 2">
+  <meta property="og:description" content="Load the Second CHIME/FRB Catalog into pandas from CSV, JSON, FITS or NumPy files, work with its burst measurements and flags, and find repeating sources.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/catalog2/read/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read Catalog 2">
+  <meta name="twitter:description" content="Load the Second CHIME/FRB Catalog into pandas from CSV, JSON, FITS or NumPy files, work with its burst measurements and flags, and find repeating sources.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Load the Second CHIME/FRB Catalog into pandas from CSV, JSON, FITS or NumPy files, work with its burst measurements and flags, and find repeating sources.", "headline": "Read Catalog 2", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/catalog2/read/"}</script>
 
   </head>
   
@@ -1847,13 +1863,13 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">CSV</label><label for="__tabbed_1_2">JSON</label><label for="__tabbed_1_3">FITS</label><label for="__tabbed_1_4">NumPy</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">bursts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"chimefrbcat2.csv"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s2">"event_id"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -1864,7 +1880,7 @@
 <p>The release file uses <code>NaN</code> to represent missing numbers. Python accepts this syntax. Strict JSON parsers require standard JSON, which is available through the <a href="../../api/">public API</a>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astropy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 
 <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"chimefrbcat2.fits"</span><span class="p">)</span>
@@ -1874,7 +1890,7 @@
 <p>The Astropy table retains the original column units. You can access a column's unit with <code>table["dm_fitb"].unit</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">bursts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"chimefrbcat2.npy"</span><span class="p">))</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
@@ -1883,7 +1899,7 @@
 </div>
 </div>
 <p>After loading the table, inspect the first few rows or list the column names.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bursts</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bursts</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">bursts</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
 </code></pre></div>
 <p>The examples normalize empty text fields to <code>NaN</code> where needed. If you combine different formats or join the catalog with external data, ensure that <code>event_id</code> is treated as a string.</p>
@@ -1895,12 +1911,12 @@
 <p>Each row describes a sub-burst. A burst containing several sub-bursts appears in several rows with the same <code>tns_name</code>. The <code>sub_num</code> column numbers the sub-bursts from zero in arrival order. On the Public Database, the displayed numbering starts at one.</p>
 <p>The release used here contains 4,539 distinct bursts in 5,045 rows.</p>
 <p>To work with one row per burst, select the first sub-burst.</p>
-<div class="highlight"><pre><span></span><code><span class="n">per_burst</span> <span class="o">=</span> <span class="n">bursts</span><span class="p">[</span><span class="n">bursts</span><span class="p">[</span><span class="s2">"sub_num"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">per_burst</span> <span class="o">=</span> <span class="n">bursts</span><span class="p">[</span><span class="n">bursts</span><span class="p">[</span><span class="s2">"sub_num"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">per_burst</span><span class="p">),</span> <span class="s2">"bursts"</span><span class="p">)</span>
 </code></pre></div>
 <p>If you are analyzing arrival times or fitted burst shapes, use the full table. You can see the difference by selecting a burst with multiple sub-bursts.</p>
-<div class="highlight"><pre><span></span><code><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"tns_name"</span><span class="p">,</span> <span class="s2">"sub_num"</span><span class="p">,</span> <span class="s2">"dm_fitb"</span><span class="p">,</span> <span class="s2">"width_fitb"</span><span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"tns_name"</span><span class="p">,</span> <span class="s2">"sub_num"</span><span class="p">,</span> <span class="s2">"dm_fitb"</span><span class="p">,</span> <span class="s2">"width_fitb"</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">bursts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bursts</span><span class="p">[</span><span class="s2">"tns_name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"FRB20180814B"</span><span class="p">,</span> <span class="n">columns</span><span class="p">])</span>
 </code></pre></div>
 <p>You will see two rows with the same dispersion measure (DM) and different fitted widths. Burst-level properties such as position, fluence and exposure repeat on each row.</p>
@@ -1912,20 +1928,20 @@
 <p><a id="repeating-sources"></a></p>
 <h2 id="identify-repeating-sources">Identify repeating sources<a class="headerlink" href="#identify-repeating-sources" title="Permanent link">&para;</a></h2>
 <p>The <code>repeater_name</code> column identifies the repeating source associated with a burst. Use the burst-level table from the previous section when counting bursts.</p>
-<div class="highlight"><pre><span></span><code><span class="n">from_repeaters</span> <span class="o">=</span> <span class="n">per_burst</span><span class="p">[</span><span class="n">per_burst</span><span class="p">[</span><span class="s2">"repeater_name"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">from_repeaters</span> <span class="o">=</span> <span class="n">per_burst</span><span class="p">[</span><span class="n">per_burst</span><span class="p">[</span><span class="s2">"repeater_name"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
 
 <span class="c1"># Count the bursts from each repeating source.</span>
 <span class="n">counts</span> <span class="o">=</span> <span class="n">from_repeaters</span><span class="p">[</span><span class="s2">"repeater_name"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
 </code></pre></div>
 <p>To select bursts from one source, filter by its repeater name.</p>
-<div class="highlight"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="n">from_repeaters</span><span class="p">[</span><span class="n">from_repeaters</span><span class="p">[</span><span class="s2">"repeater_name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"FRB20180916B"</span><span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="n">from_repeaters</span><span class="p">[</span><span class="n">from_repeaters</span><span class="p">[</span><span class="s2">"repeater_name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"FRB20180916B"</span><span class="p">]</span>
 </code></pre></div>
 <h2 id="understand-the-measurements">Understand the measurements<a class="headerlink" href="#understand-the-measurements" title="Permanent link">&para;</a></h2>
 <p><a id="units-and-descriptions"></a></p>
 <h3 id="units-and-definitions">Units and definitions<a class="headerlink" href="#units-and-definitions" title="Permanent link">&para;</a></h3>
 <p>Use the <a href="https://chime-frb.ca/catalogs/catalog2#columns">column glossary</a> to check a column's definition and unit before analyzing it. The same metadata is available through the API.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
     <span class="s2">"https://chime-frb.ca/api/v1/catalogs/catalog2"</span><span class="p">,</span>
@@ -1966,7 +1982,7 @@
 </tbody>
 </table>
 <p>To see how many bursts are missing measurements you need, use <code>isna()</code> on the burst-level table.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">per_burst</span><span class="p">[[</span><span class="s2">"ra"</span><span class="p">,</span> <span class="s2">"dm_fitb"</span><span class="p">,</span> <span class="s2">"fluence"</span><span class="p">,</span> <span class="s2">"scat_time"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">per_burst</span><span class="p">[[</span><span class="s2">"ra"</span><span class="p">,</span> <span class="s2">"dm_fitb"</span><span class="p">,</span> <span class="s2">"fluence"</span><span class="p">,</span> <span class="s2">"scat_time"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </code></pre></div>
 <h3 id="flags">Flags<a class="headerlink" href="#flags" title="Permanent link">&para;</a></h3>
 <p>The catalog includes flags that provide additional information about an event or its measurements. Each flag contains <code>1</code> when the condition applies and <code>0</code> otherwise.</p>
@@ -2009,12 +2025,12 @@
 </tbody>
 </table>
 <p>For a sample that excludes bursts flagged for parameter inference, use the following filter.</p>
-<div class="highlight"><pre><span></span><code><span class="n">sample</span> <span class="o">=</span> <span class="n">per_burst</span><span class="p">[</span><span class="n">per_burst</span><span class="p">[</span><span class="s2">"excluded_flag"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">sample</span> <span class="o">=</span> <span class="n">per_burst</span><span class="p">[</span><span class="n">per_burst</span><span class="p">[</span><span class="s2">"excluded_flag"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
 </code></pre></div>
 <h3 id="arrival-times">Arrival times<a class="headerlink" href="#arrival-times" title="Permanent link">&para;</a></h3>
 <p>Arrival times are expressed as Modified Julian Dates (MJD) in the UTC time scale, at the CHIME observatory. <code>mjd_400</code> is referenced to 400.1953125 MHz, and <code>mjd_inf</code> is referenced to infinite frequency.</p>
 <p>Convert the times to readable UTC dates with Astropy.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">astropy.time</span><span class="w"> </span><span class="kn">import</span> <span class="n">Time</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">astropy.time</span><span class="w"> </span><span class="kn">import</span> <span class="n">Time</span>
 
 <span class="n">arrival</span> <span class="o">=</span> <span class="n">Time</span><span class="p">(</span><span class="n">per_burst</span><span class="p">[</span><span class="s2">"mjd_400"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"mjd"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="s2">"utc"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">arrival</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">isot</span><span class="p">)</span>
@@ -2030,6 +2046,9 @@
 
 
 
+
+  
+  
 
 
 

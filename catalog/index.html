@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Read the First CHIME/FRB Catalog into Python from its CSV or FITS file.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/catalog/">
@@ -29,7 +29,7 @@
     
     
       
-        <title>Read the Catalog - CHIME/FRB Docs</title>
+        <title>Read Catalog 1 - CHIME/FRB Docs</title>
       
     
     
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Read Catalog 1">
+  <meta property="og:description" content="Read the First CHIME/FRB Catalog into Python from its CSV or FITS file.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/catalog/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read Catalog 1">
+  <meta name="twitter:description" content="Read the First CHIME/FRB Catalog into Python from its CSV or FITS file.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Read the First CHIME/FRB Catalog into Python from its CSV or FITS file.", "headline": "Read Catalog 1", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/catalog/"}</script>
 
   </head>
   
@@ -117,7 +133,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Read the Catalog
+              Read Catalog 1
             
           </span>
         </div>
@@ -1686,7 +1702,7 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Pandas Dataframe</label><label for="__tabbed_1_2">FITS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="c1"># csv file columns (extracted directly from the list that is presented in the Catalog 1 paper)</span>
 <span class="n">col_list</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'tns_name'</span><span class="p">,</span> <span class="s1">'previous_name'</span><span class="p">,</span><span class="s1">'repeater_name'</span><span class="p">,</span><span class="s1">'ra'</span><span class="p">,</span><span class="s1">'ra_err'</span><span class="p">,</span><span class="s1">'ra_notes'</span><span class="p">,</span><span class="s1">'dec'</span><span class="p">,</span><span class="s1">'dec_err'</span><span class="p">,</span><span class="s1">'dec_notes'</span><span class="p">,</span>
@@ -1703,7 +1719,7 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="c1"># use the fits file reader in astropy</span>
+<div class="language-python highlight"><pre><span></span><code><span class="c1"># use the fits file reader in astropy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astropy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">fits</span>
 <span class="n">fits_catalog</span> <span class="o">=</span> <span class="s2">"catalog1.fits"</span>
 <span class="c1"># open the fits file with a context manager, i.e., using with</span>
@@ -1722,27 +1738,27 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:5"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Dictionary</label><label for="__tabbed_2_2">JSON</label><label for="__tabbed_2_3">List</label><label for="__tabbed_2_4">Dataframe</label><label for="__tabbed_2_5">FITS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">as_json</span><span class="p">()</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">as_list</span><span class="p">()</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cfod</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalog</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">as_dataframe</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -1755,6 +1771,9 @@
 
 
 
+
+  
+  
 
 
 

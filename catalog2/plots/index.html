@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Get waterfall and localization plots for CHIME/FRB Catalog 2 bursts from the public API, then open the underlying HDF5 data from the CADC archive.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/catalog2/plots/">
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Get Waterfalls and Localizations">
+  <meta property="og:description" content="Get waterfall and localization plots for CHIME/FRB Catalog 2 bursts from the public API, then open the underlying HDF5 data from the CADC archive.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/catalog2/plots/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Get Waterfalls and Localizations">
+  <meta name="twitter:description" content="Get waterfall and localization plots for CHIME/FRB Catalog 2 bursts from the public API, then open the underlying HDF5 data from the CADC archive.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Get waterfall and localization plots for CHIME/FRB Catalog 2 bursts from the public API, then open the underlying HDF5 data from the CADC archive.", "headline": "Get Waterfalls and Localizations", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/catalog2/plots/"}</script>
 
   </head>
   
@@ -1834,7 +1850,7 @@
 <p>This guide uses FRB 20180725A as an example. The underlying data are available from the Canadian Astronomy Data Centre (CADC) under <a href="https://doi.org/10.11570/25.0066">DOI 10.11570/25.0066</a>.</p>
 <h2 id="plots-from-the-api">Find the plots for a burst<a class="headerlink" href="#plots-from-the-api" title="Permanent link">&para;</a></h2>
 <p>Use the burst lookup endpoint from the <a href="../../api/">public API</a>. The response includes the plots available for that burst.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 
 <span class="n">API</span> <span class="o">=</span> <span class="s2">"https://chime-frb.ca/api/v1"</span>
 
@@ -1882,14 +1898,14 @@
 </details>
 <h3 id="display-a-plot-in-jupyter">Display a plot in Jupyter<a class="headerlink" href="#display-a-plot-in-jupyter" title="Permanent link">&para;</a></h3>
 <p>If you are using a notebook, you can display the images directly from their URLs.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
 
 <span class="k">for</span> <span class="n">plot</span> <span class="ow">in</span> <span class="n">burst</span><span class="p">[</span><span class="s2">"plots"</span><span class="p">]:</span>
     <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">plot</span><span class="p">[</span><span class="s2">"url"</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">))</span>
 </code></pre></div>
 <h3 id="download-them">Save the images locally<a class="headerlink" href="#download-them" title="Permanent link">&para;</a></h3>
 <p>The following helper downloads every available image for a named burst, preserving its file extension.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
 
 
@@ -1915,13 +1931,13 @@
             <span class="n">path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </code></pre></div>
 <p>Run it for a single burst.</p>
-<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">with</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
     <span class="n">save_plots</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"catalog2"</span><span class="p">,</span> <span class="s2">"FRB20180725A"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"20251231"</span><span class="p">)</span>
 </code></pre></div>
 <p>The plots are saved in the <code>plots/</code> directory as PNG or JPEG files, depending on their original format.</p>
 <h3 id="download-plots-for-a-group-of-bursts">Download plots for a group of bursts<a class="headerlink" href="#download-plots-for-a-group-of-bursts" title="Permanent link">&para;</a></h3>
 <p>For example, select all bursts associated with FRB 20181017A from your local <a href="../read/">catalog table</a>.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">bursts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"chimefrbcat2.csv"</span><span class="p">)</span>
 <span class="n">names</span> <span class="o">=</span> <span class="n">bursts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
@@ -1957,7 +1973,7 @@
 </tbody>
 </table>
 <p>You can <a href="https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/25.0066/data">browse the full archive on CANFAR</a> or use Python to download the files.</p>
-<div class="highlight"><pre><span></span><code><span class="n">ARCHIVE</span> <span class="o">=</span> <span class="p">(</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">ARCHIVE</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/files/vault/"</span>
     <span class="s2">"AstroDataCitationDOI/CISTI.CANFAR/25.0066/data"</span>
 <span class="p">)</span>
@@ -1982,7 +1998,7 @@
 <h3 id="read-a-dynamic-spectrum">Read a dynamic spectrum<a class="headerlink" href="#read-a-dynamic-spectrum" title="Permanent link">&para;</a></h3>
 <p>The spectrum files store dedispersed Stokes I data and the best-fit model, with frequency along the first array dimension and time along the second. The HDF5 attributes describe the units and how the data were prepared.</p>
 <p>For example, inspect the available datasets and read the dispersion measure used to dedisperse the data.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
 
 <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">spectrum_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
@@ -2035,7 +2051,7 @@
 </details>
 <h3 id="plot-the-dynamic-spectrum-and-its-model">Plot the dynamic spectrum and its model<a class="headerlink" href="#plot-the-dynamic-spectrum-and-its-model" title="Permanent link">&para;</a></h3>
 <p>The files already contain dedispersed data. Mask unusable channels and average adjacent frequency channels to make the burst easier to see.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2077,7 +2093,7 @@
 <h3 id="read-a-localization">Read a localization<a class="headerlink" href="#read-a-localization" title="Permanent link">&para;</a></h3>
 <p>The localization files contain confidence contours, a sparse HEALPix map and a gnomonic projection around the best position. The <a href="../../localization/">localization tutorial</a> explains how to use these representations.</p>
 <p>To read the reported position and the coordinates of the 90% localization contours, use the following code.</p>
-<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">localization_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+<div class="language-python highlight"><pre><span></span><code><span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">localization_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"RA, Dec:"</span><span class="p">,</span> <span class="n">file</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"ra"</span><span class="p">],</span> <span class="n">file</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"dec"</span><span class="p">],</span> <span class="n">file</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">])</span>
 
     <span class="k">for</span> <span class="n">island</span><span class="p">,</span> <span class="n">contour</span> <span class="ow">in</span> <span class="n">file</span><span class="p">[</span><span class="s2">"contours/90"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -2091,6 +2107,9 @@
 
 
 
+
+  
+  
 
 
 

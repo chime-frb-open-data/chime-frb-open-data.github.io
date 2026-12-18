@@ -6,10 +6,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Community documentation and tutorials for CHIME/FRB public data products">
+        <meta name="description" content="Read the CHIME/FRB Catalog 1 injection data: 5 million simulated FRBs and the roughly 85,000 bursts injected into the live detection pipeline.">
       
       
-        <meta name="author" content="Shiny Brar">
+        <meta name="author" content="CHIME/FRB Collaboration">
       
       
         <link rel="canonical" href="https://docs.chime-frb.ca/injections/">
@@ -61,7 +61,23 @@
     
     
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
-  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png"><meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHIME/FRB Docs">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Read the Injection Data">
+  <meta property="og:description" content="Read the CHIME/FRB Catalog 1 injection data: 5 million simulated FRBs and the roughly 85,000 bursts injected into the live detection pipeline.">
+  <meta property="og:url" content="https://docs.chime-frb.ca/injections/">
+  <meta property="og:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read the Injection Data">
+  <meta name="twitter:description" content="Read the CHIME/FRB Catalog 1 injection data: 5 million simulated FRBs and the roughly 85,000 bursts injected into the live detection pipeline.">
+  <meta name="twitter:image" content="https://docs.chime-frb.ca/assets/images/social-card.png">
+  <meta name="twitter:image:alt" content="CHIME/FRB Docs: tutorials and references for working with CHIME/FRB public data.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "description": "Read the CHIME/FRB Catalog 1 injection data: 5 million simulated FRBs and the roughly 85,000 bursts injected into the live detection pipeline.", "headline": "Read the Injection Data", "image": "https://docs.chime-frb.ca/assets/images/social-card.png", "inLanguage": "en", "isPartOf": {"@id": "https://docs.chime-frb.ca/#website"}, "publisher": {"@id": "https://chime-frb.ca/#organization", "@type": "ResearchOrganization", "name": "CHIME/FRB Collaboration", "url": "https://chime-frb.ca"}, "url": "https://docs.chime-frb.ca/injections/"}</script>
 
   </head>
   
@@ -1683,7 +1699,7 @@
 <h2 id="read-the-simulated-population">Read the simulated population<a class="headerlink" href="#read-the-simulated-population" title="Permanent link">&para;</a></h2>
 <details class="example" open="open">
 <summary>Read the 5 million synthetic pulses</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
 
 <span class="n">fn</span> <span class="o">=</span> <span class="s2">"chimefrb_catalog1_injections_full.h5"</span>
 <span class="n">datafile</span> <span class="o">=</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span>
@@ -1755,7 +1771,7 @@
 <p>The pickle file contains the injection and detection properties. The following example classifies events using the SNR and RFI criteria specified in the original tutorial.</p>
 <details class="example" open="open">
 <summary>Read the injected population</summary>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="c1"># Read in the pickle file as a pandas DataFrame</span>
@@ -1826,6 +1842,9 @@
 
 
 
+
+  
+  
 
 
 

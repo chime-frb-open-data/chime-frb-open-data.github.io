@@ -1,0 +1,2077 @@
+# CHIME/FRB Docs
+
+> Tutorials and documentation for CHIME/FRB public data, including the catalogs, the public API, VOEvents and data formats.
+
+Python tutorials and references for the public data of the CHIME/FRB Collaboration. The catalogs, burst pages, downloads and the read-only JSON API are on the CHIME/FRB Public Database at https://chime-frb.ca, described in https://chime-frb.ca/llms.txt. Cite the papers listed with each catalog when you use its data.
+
+# Catalog 2
+
+# Read Catalog 2
+
+The [Second CHIME/FRB Catalog](https://chime-frb.ca/catalogs/catalog2) is available in several file formats. This guide shows you how to load the catalog into Python, work with its burst measurements and identify repeating sources.
+
+The examples use release `20251231`. Download the file in your preferred format from the catalog page. The [column glossary](https://chime-frb.ca/catalogs/catalog2#columns) describes the quantities in the catalog.
+
+## Load the table
+
+Choose the format you downloaded. All examples produce a Pandas DataFrame called `bursts`.
+
+**CSV**
+
+```python
+import pandas as pd
+
+bursts = pd.read_csv("chimefrbcat2.csv", dtype={"event_id": str})
+```
+
+**JSON**
+
+```python
+import json
+
+import numpy as np
+import pandas as pd
+
+with open("chimefrbcat2.json", encoding="utf-8") as file:
+    bursts = pd.DataFrame(json.load(file)).replace("", np.nan)
+```
+
+The release file uses `NaN` to represent missing numbers. Python accepts this syntax. Strict JSON parsers require standard JSON, which is available through the [public API](https://docs.chime-frb.ca/api/index.md).
+
+**FITS**
+
+```python
+import numpy as np
+from astropy.table import Table
+
+table = Table.read("chimefrbcat2.fits")
+table.convert_bytestring_to_unicode()
+bursts = table.to_pandas().replace("", np.nan)
+```
+
+The Astropy table retains the original column units. You can access a column's unit with `table["dm_fitb"].unit`.
+
+**NumPy**
+
+```python
+import numpy as np
+import pandas as pd
+
+bursts = pd.DataFrame(np.load("chimefrbcat2.npy")).replace("", np.nan)
+```
+
+After loading the table, inspect the first few rows or list the column names.
+
+```python
+print(bursts.head())
+print(bursts.columns)
+```
+
+The examples normalize empty text fields to `NaN` where needed. If you combine different formats or join the catalog with external data, ensure that `event_id` is treated as a string.
+
+**Working with data from the API**
+
+You can retrieve the same catalog entries programmatically using the [public API](https://docs.chime-frb.ca/api/#fetch-a-full-catalog). Missing measurements are represented by JSON `null`, and empty text fields may remain empty strings.
+
+## Bursts and sub-bursts
+
+Each row describes a sub-burst. A burst containing several sub-bursts appears in several rows with the same `tns_name`. The `sub_num` column numbers the sub-bursts from zero in arrival order. On the Public Database, the displayed numbering starts at one.
+
+The release used here contains 4,539 distinct bursts in 5,045 rows.
+
+To work with one row per burst, select the first sub-burst.
+
+```python
+per_burst = bursts[bursts["sub_num"] == 0]
+
+print(len(per_burst), "bursts")
+```
+
+If you are analyzing arrival times or fitted burst shapes, use the full table. You can see the difference by selecting a burst with multiple sub-bursts.
+
+```python
+columns = ["tns_name", "sub_num", "dm_fitb", "width_fitb"]
+print(bursts.loc[bursts["tns_name"] == "FRB20180814B", columns])
+```
+
+You will see two rows with the same dispersion measure (DM) and different fitted widths. Burst-level properties such as position, fluence and exposure repeat on each row.
+
+**Which measurements vary by sub-burst?**
+
+The sub-burst measurements are the arrival times (`mjd_400`, `mjd_inf`), fitted width (`width_fitb`), spectral index and running (`sp_idx`, `sp_run`), and frequency measurements (`peak_freq`, `low_freq`, `high_freq`), along with their uncertainties.
+
+Catalog names in Python have no space, for example `FRB20180814B`. The Public Database displays the name as FRB 20180814B.
+
+## Identify repeating sources
+
+The `repeater_name` column identifies the repeating source associated with a burst. Use the burst-level table from the previous section when counting bursts.
+
+```python
+from_repeaters = per_burst[per_burst["repeater_name"].notna()]
+
+# Count the bursts from each repeating source.
+counts = from_repeaters["repeater_name"].value_counts()
+print(counts.head())
+```
+
+To select bursts from one source, filter by its repeater name.
+
+```python
+source = from_repeaters[from_repeaters["repeater_name"] == "FRB20180916B"]
+```
+
+## Understand the measurements
+
+### Units and definitions
+
+Use the [column glossary](https://chime-frb.ca/catalogs/catalog2#columns) to check a column's definition and unit before analyzing it. The same metadata is available through the API.
+
+```python
+import requests
+
+response = requests.get(
+    "https://chime-frb.ca/api/v1/catalogs/catalog2",
+    params={"version": "20251231"},
+    timeout=30,
+)
+response.raise_for_status()
+
+glossary = {column["key"]: column for column in response.json()["columns"]}
+print(glossary["mjd_400"]["description"])
+```
+
+### Missing values
+
+Some measurements are missing. Check the associated notes columns for information that may help explain why.
+
+| Notes column    | Describes                                                           |
+| --------------- | ------------------------------------------------------------------- |
+| `ra_dec_notes`  | Position measurements, including cases such as sidelobe detections. |
+| `exp_notes`     | Exposure measurements.                                              |
+| `fluence_notes` | Flux and fluence measurements.                                      |
+| `notes_fitb`    | Burst fitting.                                                      |
+
+To see how many bursts are missing measurements you need, use `isna()` on the burst-level table.
+
+```python
+print(per_burst[["ra", "dm_fitb", "fluence", "scat_time"]].isna().sum())
+```
+
+### Flags
+
+The catalog includes flags that provide additional information about an event or its measurements. Each flag contains `1` when the condition applies and `0` otherwise.
+
+| Flag                   | Meaning when set to 1                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `excluded_flag`        | Exclude from parameter inference because of non-nominal telescope operation.       |
+| `sidelobe_flag`        | Detected in a sidelobe of the primary beam.                                        |
+| `citizen_science_flag` | Low signal-to-noise event first identified by citizen scientists on Zooniverse.    |
+| `intrachan_flag`       | Intrachannel dispersion was not modelled in the fit.                               |
+| `fluence_win_extended` | The burst window was extended for the flux and fluence estimate.                   |
+| `catalog1_flag`        | The burst also appears in [Catalog 1](https://docs.chime-frb.ca/catalog/index.md). |
+| `catalog1_param_flag`  | Fitburst results, flux and fluence estimates, or both were taken from Catalog 1.   |
+
+For a sample that excludes bursts flagged for parameter inference, use the following filter.
+
+```python
+sample = per_burst[per_burst["excluded_flag"] == 0]
+```
+
+### Arrival times
+
+Arrival times are expressed as Modified Julian Dates (MJD) in the UTC time scale, at the CHIME observatory. `mjd_400` is referenced to 400.1953125 MHz, and `mjd_inf` is referenced to infinite frequency.
+
+Convert the times to readable UTC dates with Astropy.
+
+```python
+from astropy.time import Time
+
+arrival = Time(per_burst["mjd_400"].to_numpy(), format="mjd", scale="utc")
+print(arrival[:2].isot)
+```
+
+## Related guides
+
+- [Get Waterfalls and Localizations](https://docs.chime-frb.ca/catalog2/plots/index.md) for downloading and working with individual burst plots and science data.
+- [Public API](https://docs.chime-frb.ca/api/index.md) for accessing a release or selected measurements without downloading the catalog manually.
+
+# Get Waterfalls and Localizations
+
+For many bursts in [Catalog 2](https://chime-frb.ca/catalogs/catalog2), the Public Database provides a waterfall (dynamic spectrum) plot and a localization plot. You can retrieve the images through the API or download the underlying scientific data for analysis.
+
+This guide uses FRB 20180725A as an example. The underlying data are available from the Canadian Astronomy Data Centre (CADC) under [DOI 10.11570/25.0066](https://doi.org/10.11570/25.0066).
+
+## Find the plots for a burst
+
+Use the burst lookup endpoint from the [public API](https://docs.chime-frb.ca/api/index.md). The response includes the plots available for that burst.
+
+```python
+import requests
+
+API = "https://chime-frb.ca/api/v1"
+
+response = requests.get(
+    f"{API}/catalogs/catalog2/bursts/FRB20180725A",
+    params={"version": "20251231"},
+    timeout=30,
+)
+response.raise_for_status()
+burst = response.json()
+
+for plot in burst["plots"]:
+    print(plot["key"], plot["url"])
+```
+
+The URL points to an image. The `key` identifies the type of plot. For this burst, the available types are `waterfall` and `localization`.
+
+**Plot types by catalog**
+
+| Catalog ID             | Plot keys                                 |
+| ---------------------- | ----------------------------------------- |
+| `catalog2`, `catalog1` | `waterfall`, `localization`               |
+| `outriggers1`          | `waterfall`, `hostGalaxy`, `localization` |
+| `basecat1`             | `polarizationFdf`, `polarizationSummary`  |
+| `repeaters`            | No plots                                  |
+
+Availability varies by burst, so use the plot's `key` to identify the image you need. A burst can have a localization plot even when a waterfall image is unavailable. In Catalog 2, the plots are shared across its sub-bursts.
+
+### Display a plot in Jupyter
+
+If you are using a notebook, you can display the images directly from their URLs.
+
+```python
+from IPython.display import Image, display
+
+for plot in burst["plots"]:
+    display(Image(url=plot["url"], width=400))
+```
+
+### Save the images locally
+
+The following helper downloads every available image for a named burst, preserving its file extension.
+
+```python
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def save_plots(session, catalog, name, version=None, folder="plots"):
+    response = session.get(
+        f"{API}/catalogs/{catalog}/bursts/{name}",
+        params={"version": version},
+        timeout=30,
+    )
+    response.raise_for_status()
+    burst = response.json()
+
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    for plot in burst["plots"]:
+        suffix = Path(urlsplit(plot["url"]).path).suffix
+        path = folder / f"{burst['tns_name']}_{plot['key']}{suffix}"
+
+        if not path.exists():
+            image = session.get(plot["url"], timeout=60)
+            image.raise_for_status()
+            path.write_bytes(image.content)
+```
+
+Run it for a single burst.
+
+```python
+with requests.Session() as session:
+    save_plots(session, "catalog2", "FRB20180725A", version="20251231")
+```
+
+The plots are saved in the `plots/` directory as PNG or JPEG files, depending on their original format.
+
+### Download plots for a group of bursts
+
+For example, select all bursts associated with FRB 20181017A from your local [catalog table](https://docs.chime-frb.ca/catalog2/read/index.md).
+
+```python
+import pandas as pd
+
+bursts = pd.read_csv("chimefrbcat2.csv")
+names = bursts.loc[
+    bursts["repeater_name"] == "FRB20181017A", "tns_name"
+].unique()
+
+with requests.Session() as session:
+    for name in names:
+        save_plots(session, "catalog2", name, version="20251231", folder="FRB20181017A")
+```
+
+Using one session allows the requests to reuse a connection. Each burst requires an API request and an additional request for each image. For bulk downloads, the archive also contains the images in `dynamic_spectra/plots/` and `localizations/plots/`.
+
+## Download the scientific data
+
+If you want to change the plot or analyze the original measurements, download the corresponding HDF5 file from the Catalog 2 archive. These data are archived separately from the public API.
+
+| Data             | Archive folder          | File name                                |
+| ---------------- | ----------------------- | ---------------------------------------- |
+| Dynamic spectrum | `dynamic_spectra/data/` | `{tns_name}_stokesi_dynamic_spectrum.h5` |
+| Localization     | `localizations/data/`   | `{tns_name}_localization.h5`             |
+
+You can [browse the full archive on CANFAR](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/25.0066/data) or use Python to download the files.
+
+```python
+ARCHIVE = (
+    "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/files/vault/"
+    "AstroDataCitationDOI/CISTI.CANFAR/25.0066/data"
+)
+
+
+def download(url, path):
+    with requests.get(url, stream=True, timeout=120) as response:
+        response.raise_for_status()
+        with open(path, "wb") as file:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                file.write(chunk)
+
+
+name = "FRB20180725A"
+spectrum_file = f"{name}_stokesi_dynamic_spectrum.h5"
+localization_file = f"{name}_localization.h5"
+
+download(f"{ARCHIVE}/dynamic_spectra/data/{spectrum_file}", spectrum_file)
+download(f"{ARCHIVE}/localizations/data/{localization_file}", localization_file)
+```
+
+### Read a dynamic spectrum
+
+The spectrum files store dedispersed Stokes I data and the best-fit model, with frequency along the first array dimension and time along the second. The HDF5 attributes describe the units and how the data were prepared.
+
+For example, inspect the available datasets and read the dispersion measure used to dedisperse the data.
+
+```python
+import h5py
+
+with h5py.File(spectrum_file, "r") as file:
+    print(list(file.keys()))
+    print(file.attrs["dm_incoherent"])
+    print(file["data"].attrs["description"])
+```
+
+The following datasets are especially useful for plotting and analysis.
+
+| Dataset                              | Description                                                  |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `data`, `model`                      | Observed, mean-normalized dynamic spectrum and fitted model. |
+| `good_freq`                          | Identifies usable frequency channels.                        |
+| `flag`                               | Flags for individual frequency and time samples.             |
+| `index_map/freqs`                    | Channel frequencies in MHz.                                  |
+| `index_map/times`                    | Time samples in seconds.                                     |
+| `calibration/flux_conversion_factor` | Channel-dependent conversion factor to Jy.                   |
+| `calibration/good_freq`              | Channels with valid flux calibration.                        |
+
+**Additional metadata**
+
+The `statistics/` group contains per-channel sample counts, means and higher central moments. `times` contains the per-channel time information, and `index_map/times_unix` gives Unix time samples. The `calibration/spectrum` dataset contains the calibration spectrum in beamformer units per Jy.
+
+File attributes include `ref_freq` (the dedispersion reference frequency), `center_time` (the mean sub-burst arrival time) and `burst_parameters_json` (the fitburst parameters). Dataset attributes provide their definitions, units and, where relevant, equations.
+
+### Plot the dynamic spectrum and its model
+
+The files already contain dedispersed data. Mask unusable channels and average adjacent frequency channels to make the burst easier to see.
+
+```python
+import warnings
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+with h5py.File(spectrum_file, "r") as file:
+    data = file["data"][:]
+    model = file["model"][:]
+    good = file["good_freq"][:]
+    freqs = file["index_map/freqs"][:]
+    times = file["index_map/times"][:]
+    center = file.attrs["center_time"]
+
+
+def downsample(array, nchan=256):
+    masked = np.where(good[:, None], array, np.nan)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # Fully masked groups.
+        return np.nanmean(masked.reshape(nchan, -1, array.shape[1]), axis=1)
+
+
+t_ms = (times - center) * 1000
+extent = [t_ms[0], t_ms[-1], freqs[0], freqs[-1]]
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.5), sharey=True)
+for ax, array, title in zip(axes, [data, model], ["Data", "Model"]):
+    image = downsample(array)
+    lo, hi = np.nanpercentile(image, [1, 99])
+    ax.imshow(image, origin="lower", aspect="auto", extent=extent, clim=(lo, hi))
+    ax.set_xlim(-30, 30)
+    ax.set_title(title)
+    ax.set_xlabel("Time (ms)")
+
+axes[0].set_ylabel("Frequency (MHz)")
+plt.show()
+```
+
+The observed and fitted dynamic spectra have dimensionless, mean-normalized values. For flux measurements, multiply each frequency channel by its `calibration/flux_conversion_factor` and use `calibration/good_freq` to identify channels with valid calibration.
+
+### Read a localization
+
+The localization files contain confidence contours, a sparse HEALPix map and a gnomonic projection around the best position. The [localization tutorial](https://docs.chime-frb.ca/localization/index.md) explains how to use these representations.
+
+To read the reported position and the coordinates of the 90% localization contours, use the following code.
+
+```python
+with h5py.File(localization_file, "r") as file:
+    print("RA, Dec:", file.attrs["ra"], file.attrs["dec"], file.attrs["units"])
+
+    for island, contour in file["contours/90"].items():
+        ra, dec = contour[:]
+        print(island, ra.size, "points")
+```
+
+The file includes contours at 50%, 68%, 90% and 95% confidence, with a HEALPix resolution of `nside = 4096`. Read the file and group `comments` attributes for the coordinate conventions, confidence levels and how separate beam islands are labelled.
+# Public API
+
+# Public API
+
+CHIME/FRB provides a Public API to search catalog entries, retrieve the measurements for an individual burst, or find links to release files and plots. The API is read-only and returns JSON over HTTPS. It requires no account or API key.
+
+You can use the API in your browser, with command-line tools such as `curl`, or in Python with the `requests` library.
+
+If you prefer to work with a local copy of the data, see [Read Catalog 2](https://docs.chime-frb.ca/catalog2/read/index.md).
+
+## Make your first request
+
+All endpoints start with `https://chime-frb.ca/api/v1`. The examples on this page use Python and the `requests` library.
+
+Start by listing the published catalogs and their latest versions.
+
+```python
+import requests
+
+API = "https://chime-frb.ca/api/v1"
+
+response = requests.get(f"{API}/catalogs", timeout=30)
+response.raise_for_status()
+
+for catalog in response.json()["catalogs"]:
+    if catalog["published"]:
+        print(catalog["id"], catalog["latest_version"])
+```
+
+You'll use the catalog ID (for example, `catalog2`) in subsequent requests. You can also [view the catalog list as JSON](https://chime-frb.ca/api/v1/catalogs) in your browser.
+
+## Search and filter a catalog
+
+The `/bursts` endpoint returns catalog entries a page at a time. Use query parameters to narrow your search or select the measurements you need.
+
+This example finds entries associated with the repeating source FRB 20180916B, sorted by arrival time.
+
+```python
+response = requests.get(
+    f"{API}/catalogs/catalog2/bursts",
+    params={
+        "q": "FRB20180916B",
+        "sort": "mjd_400",
+        "fields": "mjd_400",
+        "per_page": 10,
+    },
+    timeout=30,
+)
+response.raise_for_status()
+page = response.json()
+
+for row in page["rows"]:
+    print(row["tns_name"], row["mjd_400"])
+```
+
+The `rows` array contains the requested entries. The response also includes the total number of matching rows, the current page and a link to the next page.
+
+**Rows and bursts**
+
+In Catalog 2, a row represents a sub-burst. A burst may appear in several rows with different arrival times or fitted properties. [Read Catalog 2](https://docs.chime-frb.ca/catalog2/read/#what-a-row-is) explains how to select one row per burst. The Repeaters Catalog has rows for repeating sources.
+
+### Query parameters
+
+| Parameter  | Use                                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`        | Search by burst name, event ID, repeating source name or previous name.                                                                                   |
+| `view`     | Choose `all` (default), `repeat` or `one-off`.                                                                                                            |
+| `sort`     | Sort by a column key, with missing values at the end.                                                                                                     |
+| `order`    | Use `asc` (default) or `desc` for the sort order.                                                                                                         |
+| `page`     | Select a page, starting at 1.                                                                                                                             |
+| `per_page` | Set the number of rows per page. Default 100, maximum 1,000.                                                                                              |
+| `fields`   | Return selected columns, separated by commas. Available row identifiers, such as `tns_name`, `source_tns_name` and `sub_num`, are included automatically. |
+| `version`  | Select a catalog release. The API uses the latest version by default.                                                                                     |
+
+## Look up an individual burst
+
+Append a burst's Transient Name Server (TNS) name to the endpoint. The name is case-insensitive and spaces are optional.
+
+```python
+response = requests.get(
+    f"{API}/catalogs/catalog2/bursts/FRB20180725A",
+    params={"version": "20251231"},
+    timeout=30,
+)
+response.raise_for_status()
+burst = response.json()
+
+print(burst["tns_name"])
+print(burst["rows"])
+```
+
+The response contains all rows for the burst, any available plots under `plots`, and links to neighboring bursts. To download plots or access the data behind them, see [Get Waterfalls and Localizations](https://docs.chime-frb.ca/catalog2/plots/index.md).
+
+## Download a full catalog
+
+Follow `links.next` until it is `None` (JSON `null`). Each next-page URL already includes the query parameters from your request.
+
+For reproducible research, specify the catalog version. Use the same version when you return to an analysis after a new catalog release.
+
+```python
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+
+def fetch_catalog(catalog, version, fields=None):
+    url = f"{API}/catalogs/{catalog}/bursts"
+    params = {"version": version, "per_page": 1000}
+    if fields:
+        params["fields"] = ",".join(fields)
+
+    rows = []
+    with requests.Session() as session:
+        retries = Retry(
+            total=5, backoff_factor=1, status_forcelist=[429, 502, 503, 504]
+        )
+        session.mount("https://", HTTPAdapter(max_retries=retries))
+
+        while url:
+            response = session.get(url, params=params, timeout=60)
+            response.raise_for_status()
+            page = response.json()
+            rows.extend(page["rows"])
+            url = page["links"]["next"]
+            params = None
+
+    if len(rows) != page["total"]:
+        raise RuntimeError(f"Expected {page['total']} rows, got {len(rows)}")
+
+    return rows
+```
+
+For example, retrieve the complete release as a Pandas DataFrame.
+
+```python
+import pandas as pd
+
+bursts = pd.DataFrame(fetch_catalog("catalog2", "20251231"))
+print(bursts.shape)
+```
+
+Pass `fields=["ra", "dec", "dm_fitb"]` if your analysis only requires those columns. The helper retries transient server errors and checks that all expected rows were received.
+
+**Save a local copy for later analyses**
+
+```python
+import json
+from pathlib import Path
+
+path = Path("catalog2-20251231.json")
+if not path.exists():
+    rows = fetch_catalog("catalog2", "20251231")
+    path.write_text(json.dumps(rows), encoding="utf-8")
+
+bursts = pd.DataFrame(json.loads(path.read_text(encoding="utf-8")))
+```
+
+### Download a release file directly
+
+A catalog's metadata includes links to its published files. If you need the entire CSV, download it directly from that list.
+
+```python
+response = requests.get(
+    f"{API}/catalogs/catalog2", params={"version": "20251231"}, timeout=30
+)
+response.raise_for_status()
+catalog = response.json()
+
+csv_url = next(file["url"] for file in catalog["downloads"] if file["format"] == "CSV")
+bursts = pd.read_csv(csv_url)
+```
+
+## API reference
+
+All endpoints use the `GET` method. The table lists their full paths on `https://chime-frb.ca`.
+
+| Endpoint                                   | What it returns                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `/api/v1`                                  | The available endpoints and their parameters.                         |
+| `/api/v1/catalogs`                         | Catalog IDs, publication and version information, and counts.         |
+| `/api/v1/catalogs/{catalog}`               | A catalog release, including columns, units, downloads and citations. |
+| `/api/v1/catalogs/{catalog}/bursts`        | A page of catalog rows, with pagination information.                  |
+| `/api/v1/catalogs/{catalog}/bursts/{name}` | All rows for a burst, its plots and related links.                    |
+
+The catalog metadata endpoint describes every available column under `columns`, including its key, label, unit and description. The [API quick reference](https://chime-frb.ca/tutorials#api) also lists the endpoints on the Public Database.
+
+### Missing values
+
+Missing measurements are represented by `null` in JSON (Python `None`). Text fields such as notes may contain empty strings. Baseband Catalog 1 also uses the value `-9999` for missing measurements.
+
+In Catalog 2, `event_id` is a string in the API. If you are comparing the API with a CSV loaded using Pandas, ensure that identifier columns use the same type.
+
+### If a request fails
+
+The API returns an HTTP status code with a JSON error message. Check the message before changing or repeating your request.
+
+| Status | What to do                                                  |
+| ------ | ----------------------------------------------------------- |
+| `400`  | Check that the query parameters and column names are valid. |
+| `404`  | Check the catalog ID, version, burst name or endpoint.      |
+| `503`  | The database is temporarily unavailable. Try again later.   |
+
+Use `response.raise_for_status()` when making requests in Python to catch unsuccessful responses.
+
+When you use catalog data in your research, cite the papers listed under `cite` in the catalog metadata.
+# Catalog 1
+
+# Read Catalog 1
+
+*Authors: Alice Curtin, Sabrina Berger*
+
+**Looking for Catalog 2?**
+
+This tutorial covers Catalog 1. For the newer Catalog 2, see [Read Catalog 2](https://docs.chime-frb.ca/catalog2/read/index.md).
+
+Download the First CHIME/FRB Catalog from the [CHIME/FRB Public Database](https://chime-frb.ca/catalogs/catalog1). The examples below show how to read it in Python from a CSV or FITS file. Use the downloaded filename in place of `catalog1.csv` or `catalog1.fits` if they differ.
+
+## Load the catalog
+
+**Read the CHIME/FRB Catalog**
+
+**Pandas Dataframe**
+
+```python
+import numpy as np
+import pandas as pd
+# csv file columns (extracted directly from the list that is presented in the Catalog 1 paper)
+col_list = ['tns_name', 'previous_name','repeater_name','ra','ra_err','ra_notes','dec','dec_err','dec_notes',
+    'gl','gb','exp_up','exp_up_err','exp_up_notes','exp_low','exp_low_err', 'exp_low_notes', 'bonsai_snr',
+    'bonsai_dm','low_ft_68','up_ft_68','low_ft_95','up_ft_95','snr_fitb','dm_fitb','dm_fitb_err',
+    'dm_exc_ne2001','dm_exc_ymw16','bc_width','scat_time','scat_time_err','flux','flux_err','flux_notes',
+    'fluence','fluence_err','fluence_notes','sub_num','mjd_400','mjd_400_err','mjd_inf','mjd_inf_err',
+    'width_fitb','width_fitb_err','sp_idx','sp_idx_err','sp_run','sp_run_err',
+    'high_freq','low_freq','peak_freq', 'excluded_flag']  
+# reading in the csv file
+df = pd.read_csv("catalog1.csv",usecols=col_list)
+# The Catalog 1 Data now lives in df. You can view they keys for examples with: 
+print(df.keys())
+```
+
+**FITS**
+
+```python
+# use the fits file reader in astropy
+from astropy.io import fits
+fits_catalog = "catalog1.fits"
+# open the fits file with a context manager, i.e., using with
+with fits.open(fits_catalog) as hdul:
+# The Catalog 1 Data now lives in hdul. You can view more information about the file with: 
+    hdul.info()
+```
+
+## Read the catalog with cfod
+
+The [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data) also provides access to the catalog.
+
+**cfod**
+
+**Dictionary**
+
+```python
+from cfod import catalog
+data = catalog.as_dict()
+```
+
+**JSON**
+
+```python
+from cfod import catalog
+data = catalog.as_json()
+```
+
+**List**
+
+```python
+from cfod import catalog
+data = catalog.as_list()
+```
+
+**Dataframe**
+
+```python
+from cfod import catalog
+data = catalog.as_dataframe()
+```
+
+**FITS**
+
+```python
+from cfod import catalog
+data = catalog.as_dataframe()
+```
+
+# Make an Exposure Map
+
+*Author: Pragya Chawla*
+
+An exposure map shows how long CHIME/FRB observed each part of the sky. This example uses the Catalog 1 exposure data and healpy to draw the map, look up exposure at a source position and change the map resolution.
+
+Download the [Catalog 1 exposure data](https://www.canfar.net/storage/vault/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/exposure) from CANFAR. A rendering utility is also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data).
+
+**cfod**
+
+```python
+from cfod.analysis import exposure
+fname = "exposure_int_20180828_20191001_transit_U_beam_FWHM-600_res_4s_0.86_arcmin.npz"
+exposure.render(filepath=fname)
+```
+
+## Example exposure maps
+
+## Generate an exposure map
+
+The script includes the transit filenames, converts the exposure values into hours, displays the map and looks up the exposure at FRB 20121102A. It then produces a lower-resolution version.
+
+**Creating an exposure map for both upper and lower transits**
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import healpy as hp
+from astropy.coordinates import SkyCoord
+import astropy.units as u
+
+fname_u = "exposure_int_20180828_20190702_transit_L_beam_FWHM-600_res_4s_0.86_arcmin.npz" #Upper Transit
+fname_l = "exposure_int_20180828_20190702_transit_U_beam_FWHM-600_res_4s_0.86_arcmin.npz" #Lower Transit
+
+with np.load(fname_u) as data:
+    exposure = data["exposure"]
+
+#setting parameters for map resolution 
+
+# spatial
+nside = 4096
+npix = hp.nside2npix(nside)
+
+# temporal
+t_res = 4 
+
+# Initializing a healpy map
+hpxmap = np.zeros(npix, dtype=np.float) 
+hpxmap[0:len(exposure)] += t_res * exposure/(3600.) #seconds to hours
+hpxmap[hpxmap==0] = hp.UNSEEN #masking pixels with zero exposure
+
+# Plotting
+hp.mollview(hpxmap, coord=['C','G'], norm='log', unit="Hours")
+# Check exposure time in hours for FRB 20121102A
+coord = SkyCoord("05:31:58.70", "+33:08:52.5", frame='icrs', unit = u.deg)
+print("Exposure (in hours): %.2f"%hpxmap[hp.ang2pix(nside, coord.ra.deg, coord.dec.deg,  lonlat=True)])
+
+
+### Obtaining a lower resolution map ###
+nside_out = 1024 
+print("Resolution of new map : %.2f arcmin"%(hp.nside2resol(nside_out, arcmin=True)))
+# Degrade healpix resolution to nside_out
+hpxmap_dg = hp.ud_grade(hpxmap, nside_out) 
+hp.mollview(hpxmap_dg, coord=['C','G'], norm='log', unit="Hours")
+```
+
+**Hint**
+
+- `nside_out` controls resolution. The original map uses `nside = 4096`. Keep the resolution at or above 512 to Nyquist-sample the CHIME/FRB beam pattern.
+- `hpxmap` holds the original HEALPix map.
+- `hpxmap_dg` holds the lower-resolution map.
+- `hp.mollview` displays a Mollweide projection of the map.
+
+# Make a Localization Plot
+
+*Author: Alex Josephy*
+
+A localization describes where a burst could have occurred on the sky. This tutorial explains how to read the Catalog 1 localization data, select a confidence region and plot it in sky coordinates.
+
+Plotting utilities are also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data).
+
+**cfod**
+
+```python
+from cfod.routines import localizer
+localize = localizer.Localize(filename=`FRB20180725A_localization.h5`)
+localize.plot()
+localize.countours()
+```
+
+You'll need h5py, NumPy, healpy and Matplotlib.
+
+## Loading in localization data
+
+The HDF5 files contain several representations of the underlying probability distribution. Download a localization file from the [Catalog 1 release archive](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data), and replace `example.h5` in the example with your local filename. The helper below summarizes the file structure.
+
+**Example**
+
+```python
+# Load in packages
+import h5py as h5
+import numpy as np
+import healpy as hp
+import matplotlib.pyplot as plt
+
+# Load in the HDF5 file.
+f = h5.File('example.h5', 'r')
+
+# The following function just summarizes the HDF5 file structure:
+def describe(group, recurse=False):
+    """ Prints info on the contents of an hdf5 group """
+
+    print(group.name)
+
+    # First print header-like attributes (if exist)
+    if group.attrs:
+        print('\n  attrs: {')
+    for key, value in group.attrs.items():
+        if key in ['comments', 'history']:
+            print('    %s:' % key)
+            for line in value:
+                print('      ' + str(line))
+        else:
+            print('    %s:' % key, value)
+    if group.attrs:
+        print('  }')
+
+    # Then print constituent groups & datasets
+    print()
+    for key, value in group.items():
+        if isinstance(value, h5.Group):
+            if recurse:
+                print('-'*60)
+                describe(value, True)
+            else:
+                print('  ' + key + '/')
+        else:
+            print('  ' + key + ':', value.shape, value.dtype)
+    print()
+```
+
+## ROOT Attributes
+
+The file's root attributes identify the burst and give its reported position, coordinate system, and Galactic coordinates.
+
+**ROOT**
+
+```text
+describe(f['/']) # See hint 1
+f['healpix'].attrs['comments'] # See hints below
+```
+
+**Hint**
+
+```text
+The output from the first line above should be:
+  attrs: {
+    tns_name: FRB20181224D
+    ra: 182.45
+    ra_hms: 12h09m48s
+    ra_error: 0.197
+    dec: 54.85
+    dec_dms: 54d51m00s
+    dec_error: 0.213
+    glon: 135.42455191200924
+    glat: 61.256833554798746
+    frame: ICRS
+    epoch: J2000
+    units: degrees
+    comments:
+      Reported errors are at the 68% CL.
+      R.A. errors have been scaled by cos(dec).
+      Regions reported here are for the mainlobe island.
+      See further data products for sidelobe islands.
+  }
+healpix/
+projection/
+contours/
+```
+
+**Hint**
+
+```text
+The output from the second line above should be:
+array(['Sparse representation of a HEALPix map.',
+       'ipix := pixel indices (given nside and ordering scheme).',
+       'CL := confidence level. Any pixel with a CL less than',
+       '0.XX is within the XX% credible region.'], dtype=object)
+```
+
+## HEALPix
+
+The sparse HEALPix map omits pixels with effectively zero probability, which typically removes about 99.99% of the sky. It uses the same resolution as the exposure maps (`nside = 4096`, approximately 0.7 square arcminutes per pixel).
+
+**HEALPix**
+
+```text
+describe(f['/healpix'])
+```
+
+**Hint**
+
+The example output describes the two arrays and their conventions.
+
+```text
+/healpix
+
+  attrs: {
+    nside: 4096
+    ordering: nested
+    comments:
+      Sparse representation of a HEALPix map.
+      ipix := pixel indices (given nside and ordering scheme).
+      CL := confidence level. Any pixel with a CL less than
+      0.XX is within the XX% credible region.
+  }
+
+  ipix: (174835,) int64
+  CL: (174835,) float32
+```
+
+### Sampling the Localization Region
+
+**Example usage of HEALPix**
+
+```text
+nside = f['healpix'].attrs['nside']
+ipix, CL = f['healpix/ipix'][()], f['healpix/CL'][()]
+
+# example 1: get locations of pixels within 90% confidence bounds
+# note that initializing the full healpix map is not necessary here
+ra, dec = hp.pix2ang(nside, ipix[CL < 0.9], nest=True, lonlat=True)
+
+# example 2: sampling pixels with weighting
+sampled = np.random.choice(ipix, 30000, p=(1-CL)/(1-CL).sum())
+ra, dec = hp.pix2ang(nside, sampled, nest=True, lonlat=True)
+```
+
+### PROJECTION
+
+The gnomonic projection maps the localization region onto a tangent plane centered on the beam with the highest signal-to-noise ratio. It is useful for visualizing the degree-scale uncertainty regions.
+
+**PROJECTION**
+
+```text
+describe(f['/projection'])
+```
+
+**Hint**
+
+```text
+/projection
+
+  attrs: {
+    clon: 182.44863891601562
+    clon_hms: 12h09m48s
+    clat: 54.858444213867195
+    clat_dms: 54d51m30s
+    reso: 0.5
+    xsize: 600
+    ysize: 120
+    comments:
+      Gnomonic projection of the HEALPix map,
+      centered around the beam with the highest S/N.
+      Made  with healpy.projector.GnomonicProj
+  }
+
+  data: (120, 600) float32
+```
+
+### Making a Localization Plot
+
+**Example**
+
+```python
+hdr = f['projection'].attrs
+CL = f['projection/data'][:]
+extent = np.array([-hdr['xsize']/2, hdr['xsize']/2, 
+                    -hdr['ysize']/2, hdr['ysize']/2])*hdr['reso']/60
+
+plt.rc('font', family='serif', size=14)
+plt.figure(figsize=(10, 4))
+
+# Note: RA increases to the left!
+im = plt.imshow(CL, vmin=0, origin='lower',
+                extent=extent, cmap='magma')
+plt.contour(CL, levels=[0.68, 0.95], linestyles=['-', '--'], 
+            colors='k', linewidths=2, extent=extent)
+
+plt.colorbar(im, pad=0.25, shrink=0.4, orientation='horizontal',
+                label='Confidence Level')
+plt.arrow(2.4, -0.4, 0, 0.2, head_width=0.04, color='k')
+plt.text(2.39, -0.1, 'N', ha='center', size=10)
+plt.arrow(2.4, -0.4, -0.2, 0., head_width=0.04, color='k')
+plt.text(2.1, -0.4, 'E', va='center', ha='right', size=10)
+plt.title('Centered @ %.3f, %.2f' % (hdr['clon'], hdr['clat']))
+plt.xlabel('dx (deg)')
+plt.ylabel('dy (deg)')
+```
+
+The projection in this example looks like the following figure.
+
+### Contours
+
+**Example**
+
+```text
+describe(f['/contours'], recurse=True)
+```
+
+**Hint**
+
+The output shows the arrays for the different confidence levels. Each labelled island has its own set of contour coordinates.
+
+```text
+/contours
+
+  attrs: {
+    comments:
+      (R.A., Dec.) contours of common confidence intervals.
+      Islands (labelled ABC...) are ordered with increasing R.A.
+      Contours are extracted from the Gnomonic projection,
+      and have been simplified using the Ramer-Douglas-Peucker
+      algorithm (with an epsilon parameter of 0.2 pixels).
+  }
+
+------------------------------------------------------------
+/contours/50
+
+  A: (2, 22) float32
+  B: (2, 30) float32
+  C: (2, 38) float32
+
+------------------------------------------------------------
+/contours/68
+
+  A: (2, 24) float32
+  B: (2, 28) float32
+  C: (2, 34) float32
+  D: (2, 43) float32
+
+------------------------------------------------------------
+/contours/90
+
+  A: (2, 34) float32
+  B: (2, 51) float32
+  C: (2, 46) float32
+
+------------------------------------------------------------
+/contours/95
+
+  A: (2, 41) float32
+  B: (2, 54) float32
+  C: (2, 48) float32
+```
+
+### Making a Contour Plot
+
+**Example**
+
+```python
+# example 0: getting points
+ra, dec = f['contours/68/A']
+
+# example 2: plotting contours
+plt.figure(figsize=(10,2))
+
+for name, contour in f['contours/68'].items():
+    contour = contour[:]
+    plt.plot(*contour)
+    plt.plot(*contour.mean(1), 'wo', mec='k', ms=20, alpha=0.5)
+    plt.text(*contour.mean(1), s=name, ha='center', va='center')
+for contour in f['contours/95'].values():
+    plt.plot(*contour[:], '--')
+
+plt.xlim(*plt.xlim()[::-1])
+plt.xlabel('R.A. (deg)')
+plt.ylabel('Dec. (deg)')
+```
+
+The resulting contours show the individual localization islands in sky coordinates.
+
+# CHIME/FRB Waterfall Data
+
+*Author: Pranav Sanghvi*
+
+A waterfall, or dynamic spectrum, shows how a radio burst's intensity changes with time and frequency. This tutorial uses Catalog 1 data to plot the observed burst and its fitted model, then visualize its calibrated flux.
+
+Download [FRB20180725A_waterfall.h5](https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/files/vault/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data/waterfalls/data/FRB20180725A_waterfall.h5) from the release archive. More waterfall files are available from the [Canadian Astronomy Data Centre](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data).
+
+Waterfall utilities are also available in the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data). The examples below use h5py, NumPy, SciPy and Matplotlib.
+
+**cfod**
+
+```python
+from cfod.routines import waterfaller
+wfall = Waterfaller(filename=`FRB20180725A_waterfall.h5`)
+wfall.plot()
+wfall.cal_plot(savepath="/some/path")
+```
+
+## Read HDF5 files
+
+Place the downloaded file in your working directory or give its full path in `file_name`. Use h5py to open the file and inspect the data products.
+
+**Example**
+
+```python
+file_name = "FRB20180725A_waterfall.h5"
+data = h5py.File(file_name, "r")
+```
+
+### Explore the data files
+
+**File Contents**
+
+```python
+list(data.keys())
+>>> ['frb']
+```
+
+**Metadata**
+
+```python
+list(data["frb"].keys())
+>>> ['calibrated_wfall',
+'extent',
+'model_spec',
+'model_ts',
+'model_wfall',
+'plot_freq',
+'plot_time',
+'spec',
+'ts',
+'wfall']
+```
+
+**Metadata Description**
+
+- `extent`: the extent of the waterfall data
+- `plot_freq`: The values of the frequency indices in (\\rm{MHz})
+- `plot_time`: Time sample positions used to construct the plot
+- `wfall`: waterfall data
+- `model_wfall`: waterfall from fitted data
+- `spec`: Observed frequency spectrum
+- `model_spec`: Fitted frequency spectrum
+- `ts`: time series data
+- `model_ts`: model-fitted time series
+- `calibrated_wfall`: Dynamic spectrum with flux calibration applied
+
+**Unpack the Data**
+
+```python
+data = data["frb"]
+eventname = data.attrs["tns_name"].decode()
+wfall = data["wfall"][:]
+model_wfall = data["model_wfall"][:]
+plot_time = data["plot_time"][:]
+plot_freq = data["plot_freq"][:]
+ts = data["ts"][:]
+model_ts = data["model_ts"][:]
+spec = data["spec"][:]
+model_spec = data["model_spec"][:]
+extent = data["extent"][:]
+dm = data.attrs["dm"][()]
+scatterfit = data.attrs["scatterfit"][()]
+cal_obs_date = data.attrs["calibration_observation_date"].decode()
+cal_source_name = data.attrs["calibration_source_name"].decode()
+cal_wfall =  data["calibrated_wfall"][:]
+
+dt = np.median(np.diff(plot_time)) # the delta (time) between time bins 
+# this value is the same for both caliberated and uncalibrated data
+```
+
+## Removing the Radio Frequency Interference
+
+Radio frequency interference (RFI) can affect the dynamic spectrum. The example below masks channels based on their variance and spectral values, marks masked data with `NaN` and recomputes the time series.
+
+**RFI Removal**
+
+```python
+q1 = np.nanquantile(spec, 0.25)
+q3 = np.nanquantile(spec, 0.75)
+iqr = q3 - q1
+
+# additional masking of channels with RFI
+rfi_masking_var_factor = 3
+
+channel_variance = np.nanvar(wfall, axis=1)
+mean_channel_variance = np.nanmean(channel_variance)
+
+with np.errstate(invalid="ignore"):
+    rfi_mask = (channel_variance > \
+                rfi_masking_var_factor * mean_channel_variance) \
+                | (spec[::-1] < q1 - 1.5 * iqr) | (spec[::-1] > q3 + 1.5 * iqr)
+wfall[rfi_mask,...] = np.nan
+model_wfall[rfi_mask,...] = np.nan
+spec[rfi_mask[::-1]] = np.nan
+
+# remake time-series after RFI masking
+ts = np.nansum(wfall, axis=0)
+model_ts = np.nansum(model_wfall, axis=0)
+```
+
+## Determine the Peaks and SNR of the Pulse
+
+The routine searches over normalized boxcar kernels to estimate the peak sample, pulse width and signal-to-noise ratio.
+
+**Pulse Properties**
+
+```python
+def boxcar_kernel(width):
+    width = int(round(width, 0))
+    return np.ones(width, dtype="float32") / np.sqrt(width)
+
+
+def find_burst(ts, min_width=1, max_width=128):
+    min_width = int(min_width)
+    max_width = int(max_width)
+    # do not search widths bigger than timeseries
+    widths = list(range(min_width, min(max_width + 1, len(ts)-2)))
+    # envelope finding
+    snrs = np.empty_like(widths, dtype=float)
+    peaks = np.empty_like(widths, dtype=int)
+    for i in range(len(widths)):
+        convolved = scipy.signal.convolve(ts, boxcar_kernel(widths[i]), mode="same")
+        peaks[i] = np.nanargmax(convolved)
+        snrs[i] = convolved[peaks[i]]
+    best_idx = np.nanargmax(snrs)
+    return peaks[best_idx], widths[best_idx], snrs[best_idx]
+```
+
+```text
+peak, width, snr = find_burst(ts)
+print(f"Peak: {peak} at time sample, Width = {width*dt} ms, SNR = {snr}")
+```
+
+## Visualize the Dynamic Spectra
+
+Average neighboring frequency channels before plotting so the burst is easier to see. The figure displays the dynamic spectrum alongside the time series, the fitted model and the frequency spectrum.
+
+**Bin Frequency Data**
+
+```python
+def bin_freq_channels(data, fbin_factor=4):
+    num_chan = data.shape[0]
+    if num_chan % fbin_factor != 0:
+        raise ValueError("frequency binning factor `fbin_factor` should be even")
+    data = np.nanmean(data.reshape((num_chan // fbin_factor, fbin_factor) + data.shape[1:]), axis=1)
+    return data
+```
+
+```python
+# bin frequency channels such that we have 16,384/16 = 1024 frequency channels 
+wfall = bin_freq_channels(wfall, 16)
+```
+
+**Plot the Dynamic Spectrum**
+
+```python
+fig = plt.figure(figsize=(6,6))
+## Set up the image grid
+gs = gridspec.GridSpec(ncols=2, nrows=2, figure=fig, width_ratios=[3, 1],
+                        height_ratios=[1, 3], hspace=0.0, wspace=0.0)
+data_im = plt.subplot(gs[2])
+data_ts = plt.subplot(gs[0], sharex=data_im)
+data_spec = plt.subplot(gs[3], sharey=data_im)
+
+
+### time stamps relative to the peak
+peak_idx = np.argmax(ts)
+extent[0] = extent[0] - plot_time[peak_idx]
+extent[1] = extent[1] - plot_time[peak_idx]
+plot_time -= plot_time[peak_idx]
+
+# prepare time-series for histogramming
+plot_time -= dt / 2.
+plot_time = np.append(plot_time, plot_time[-1] + dt)
+
+cmap = plt.cm.viridis
+
+### plot dynamic spectrum
+wfall[np.isnan(wfall)] = np.nanmedian(wfall)   # replace nans in the data with the data median
+# use standard deviation of residuals to set color scale
+vmin = np.nanpercentile(wfall, 1)
+vmax = np.nanpercentile(wfall, 99)
+
+data_im.imshow(wfall, aspect="auto", interpolation="none",
+                extent=extent, vmin=vmin, vmax=vmax, cmap=cmap)
+
+### plot time-series
+data_ts.plot(plot_time, np.append(ts, ts[-1]), color="tab:gray",
+                drawstyle="steps-post")
+
+### plot spectrum
+data_spec.plot(spec, plot_freq, color="tab:gray")
+
+### plot model time-series and spectrum
+if scatterfit:
+    data_spec.plot(model_spec, plot_freq, color=cmap(0.25))
+    data_ts.plot(plot_time, np.append(model_ts, model_ts[-1]),
+                    color=cmap(0.25), drawstyle="steps-post", lw=2)
+else:
+    data_spec.plot(model_spec, plot_freq, color=cmap(0.5))
+    data_ts.plot(plot_time, np.append(model_ts, model_ts[-1]),
+                    color=cmap(0.5), drawstyle="steps-post", lw=1)
+
+
+## BEautify plot
+# remove some labels and ticks for neatness
+plt.setp(data_ts.get_xticklabels(), visible=False)
+data_ts.set_yticklabels([], visible=True)
+data_ts.set_yticks([])
+data_ts.set_xlim(extent[0], extent[1])
+plt.setp(data_spec.get_yticklabels(), visible=False)
+data_spec.set_xticklabels([], visible=True)
+data_spec.set_xticks([])
+data_spec.set_ylim(extent[2], extent[3])
+plt.setp(data_im.get_xticklabels(), fontsize=9)
+plt.setp(data_im.get_yticklabels(), fontsize=9)
+
+
+#### highlighting the width of the pulse
+data_ts.axvspan(max(plot_time.min(),
+                        plot_time[peak] + 0.5 * dt \
+                        - (0.5 * width) * dt),
+                    min(plot_time.max(),
+                        plot_time[peak] + 0.5 * dt \
+                        + (0.5 * width) * dt),
+                    facecolor="tab:blue", edgecolor=None, alpha=0.1)
+
+
+##### add event ID and DM labels
+xlim = data_ts.get_xlim()
+ylim = data_ts.get_ylim()
+
+# add 20% extra white space at the top
+span = np.abs(ylim[1]) + np.abs(ylim[0])
+data_ts.set_ylim(ylim[0], ylim[1] + 0.2 * span)
+ylim = data_ts.get_ylim()
+
+ypos = (ylim[1] - ylim[0]) * 0.9 + ylim[0]
+xpos = (xlim[1] - xlim[0]) * 0.98 + extent[0]
+data_ts.text(xpos, ypos, "{}\nDM: {:.1f} pc/cc\nSNR: {:.2f}".format(eventname, dm,snr), ha="right",
+                va="top", fontsize=9)
+
+data_im.locator_params(axis="x", min_n_ticks=3)
+data_im.set_yticks([400, 500, 600, 700, 800])
+data_im.set_ylabel("Frequency [MHz]", fontsize=9)
+data_im.set_xlabel("Time [ms]", fontsize=9)
+```
+
+```python
+#savefigure
+plt.savefig("{}_wfall.png".format(eventname), dpi=300,      bbox_inches="tight")
+```
+
+## Plotting Calibrated Data
+
+The file also contains the calibrated waterfall, which allows you to plot flux density in janskys (Jy).
+
+**Extract the Waterfall and Construct the Time Series**
+
+```python
+cal_ts = np.nanmean(cal_wfall, axis = 0)
+```
+
+```python
+cal_wfall[np.isnan(cal_wfall)] = np.nanmedian(cal_wfall)   # replace nans in the data with the data median
+#bin frequency channels such that we have 16,384/16 = 1024 frequency channels 
+cal_wfall = bin_freq_channels(cal_wfall,16) 
+vmin = np.nanpercentile(cal_wfall, 1)
+vmax = np.nanpercentile(cal_wfall, 99)
+
+times = np.arange(len(cal_ts))*dt
+peak_idx = np.argmax(cal_ts)
+times -= times[peak_idx]
+times -= dt / 2.
+
+extent[0] = times[0]
+extent[1] = times[-1]
+
+fig = plt.figure(figsize=(5,5), constrained_layout=True)
+layout = """
+A
+C
+"""
+ax_dict = fig.subplot_mosaic(layout)
+ax_dict["A"].imshow(cal_wfall, aspect="auto", vmin=vmin,vmax=vmax, extent = extent )
+ax_dict["A"].set_title(f"Waterfall of {eventname} \n Calibrated to {cal_source_name} on {cal_obs_date}")
+ax_dict["A"].set_yticks([400, 500, 600, 700, 800])
+ax_dict["C"].plot(times,cal_ts, drawstyle="steps-post")
+ax_dict["C"].set_xlabel("Time [ms]")
+ax_dict["C"].set_title(f"Time Series of {eventname} \nCalibrated to {cal_source_name} on {cal_obs_date} \
+        \n Peak flux = {cal_ts[peak_idx]:.3f} Jy")
+ax_dict["A"].set_ylabel("Frequency [MHz]")
+ax_dict["C"].set_ylabel("Flux [Jy]")
+```
+
+# Read the Injection Data
+
+*Author: Marcus Merryfield*
+
+The Catalog 1 injection data describe synthetic bursts used to study the detection pipeline. The [data release](https://docs.chime-frb.ca/data-releases/index.md) provides two files.
+
+- An HDF5 file with the full population of 5 million simulated FRBs, drawn from population distributions based on the First CHIME/FRB Catalog.
+- A pickle file containing approximately 85,000 bursts that were actually injected into the live intensity stream. Read this file as a Pandas DataFrame.
+
+## Read the simulated population
+
+**Read the 5 million synthetic pulses**
+
+```python
+import h5py
+
+fn = "chimefrb_catalog1_injections_full.h5"
+datafile = h5py.File(fn, 'r')
+
+# datafile.keys() will show the sets of data available:
+# ['frb', 'freq', 'injection_format', 'to_inject', 'to_inject_fit_spec_coeffs']
+
+# Create datasets: 'frb'
+dset_frb = datafile['frb']
+data_frb = dset_frb[()]
+
+# 'freq'
+dset_freq = datafile['freq']
+data_freq = dset_freq[()]
+
+# 'injection_format'
+dset_inj_format = datafile['injection_format']
+data_inj_format = dset_inj_format['frb'][()]
+
+# 'to_inject'
+dset_to_inj = datafile['to_inject']
+data_to_inj = dset_to_inj[()]
+
+# 'to_inject_fit_spec_coeffs'
+dset_speccoeffs = datafile['to_inject_fit_spec_coeffs']
+data_speccoeffs = dset_speccoeffs[()]
+```
+
+**HDF5 dataset and field descriptions**
+
+The datasets describe the simulated population and how bursts were selected for injection.
+
+- `frb`: The dataset for all 5 million FRBs (hint: empty tuples retrieve all data for `hdf5` datasets). The `data_frb.dtype` shows which attributes are available in this dataset:
+  - `loc_ind`: The index of the sky location chosen for a given FRB in fixed telescope coordinates. These indexes are drawn to correspond with locations where we expect the beam response to be significant enough for possible detection of synthetic bursts.
+  - `dm`: The DM of a given FRB, in pc/cm^3.
+  - `width`: The intrinsic width of a given FRB, in s.
+  - `scat_ref`: The scattering time of a given FRB, in s, at a reference frequency of 600 MHz.
+  - `spec_coeffs`: The array of three spectral coefficients for an FRB. The three indices of `spec_coeffs` give the log of the bandaveraged fluence of the spectrum normalized by the band mean fluence of the spectrum (index 0), spectral index (index 1), spectral running (index 2). Note the latter two values are referenced at 400 MHz.
+  - `x`: The CHIME/FRB beam model x coordinate for the given FRB
+  - `y`: The CHIME/FRB beam model y coordinate for the given FRB
+  - `ra`, `dec`, `to_inf`, and `toa_inf` are unused
+- `freq`: The dataset of 1024 frequencies (~400-800 MHz) used for determining the spectral properties for each FRB.
+- `injection_format`: A group which has one key containing a dataset (`datafile['injection_format']['frb']`) with information for the 5 million FRBs in the format expected by the injection API. The `data_inj_format.dtype` shows which attributes are available in this dataset:
+  - `beam_no`: The CHIME/FRB beam number for the injection. Given as -1 for the majority of events, as they were not put up for injection. For the FRBs which were put up for injection, there are four beam columns: the zeroth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
+  - `injection_program_id`: The name of the injection program used to identify sets of injected bursts. In this data, the id has not been filled yet, and it has been temporarily populated with the index.
+  - `beam_x` and `beam_y`: Same as `x` and `y` for the `frb` key.
+  - `dm`: Same as in the `frb` key.
+  - `tau_1_ghz`: The scattering time referenced to 1 GHz, in ms.
+  - `pulse_width_ms`: The intrinsic width of a given FRB, in ms.
+  - `fluence`: The band mean fluence of a given FRB, in Jy ms.
+  - `spindex` and `running`: Same as index 1 and 2 of `spec_coeffs` for the `frb` key.
+  - `to_inject`: The boolean stating whether or not the burst made the cut into the `to_inject` dataset.
+  - `injected`: The boolean stating whether a given burst has yet been injected. Note that since this information was updated in a different file, all values here are `False`.
+- `to_inject`: The dataset of ~97,000 bursts which are a subset of the 5 million that passed the SNR estimate cut to go up for injection. Note only ~85,000 of these were injected, as some injections were lost due to networking issues.
+  - `frb_ind`: The index in the `injection_format` corresponding to a given `to_inject` burst.
+  - `beam_id`: Same as `beam_no` in the `injection_format` key.
+  - `snr_estimate`: The estimated signal-to-noise of the injected events, determining whether the event would be put up for injection, calculated using the radiometer equation. For the `to_inject` dataset, the cutoff SNR was set to 20. While this is significantly higher than the SNR cutoff of 9 used in L1 for the majority of the First CHIME/FRB Catalog, the adjustment was necessary because the estimated SNR using the idealized assumptions in the radiometer equation was far too optimistic compared to actual detection SNRs in initial tests.
+  - `fluence_spectrum`: An array with 1024 fluence values from 400 to 800 MHz, giving the time-integrated fluence spectrum of a synthesized FRB. This spectrum is modulated by the beam.
+- `to_inject_fit_spec_coeffs`: The array of fit spectral coefficients for the ~97,000 `to_inject` events. The array indices are the same as given for `spec_coeffs` in the `frb` dataset. These fits were used as the best estimate of what spectral coefficients would be recovered from CHIME/FRB intensity data, based on the `fluence_spectrum` of the `to_inject` bursts.
+
+## Read the injected events
+
+The pickle file contains the injection and detection properties. The following example classifies events using the SNR and RFI criteria specified in the original tutorial.
+
+**Read the injected population**
+
+```python
+import numpy as np
+import pandas as pd
+
+# Read in the pickle file as a pandas DataFrame
+fn = "chimefrb_catalog1_injections.p"
+data = pd.read_pickle(fn)
+
+# Now separate the data into categories: detected, non-detected, and RFI
+# Note that in the CHIME/FRB Catalog 1 analysis, an rfi_threshold of 7
+# and a high_snr_override of 30 were used.
+snr_threshold = 9.
+rfi_threshold = 5.
+high_snr_override = 100.
+
+# Make a detection mask following CHIME/FRB pipeline logic
+detected_mask = np.logical_and.reduce(
+    (
+        data.bonsai_snr.values > snr_threshold,
+        np.logical_or(
+            data.l2_rfi_grade.values > rfi_threshold,
+            data.bonsai_snr.values > high_snr_override
+        )
+    )
+)
+
+# Create arrays of detected & non-detected injections
+det = data[detected_mask]
+nondet = data[~detected_mask]
+
+# Make an RFI mask, where RFI are the subset of non-detections which had
+# SNRs above the SNR threshold
+rfi_mask = np.logical_and(
+    pd.notna(nondet.l2_rfi_grade),
+    nondet.bonsai_snr.values > snr_threshold
+)
+
+# Create array of RFI injections & update non-detected injections
+rfi = nondet[rfi_mask]
+nondet = nondet[~rfi_mask]
+```
+
+**Injected-event column descriptions**
+
+Use `data.keys()` to list the DataFrame columns. The suffixes `_inj` and `_det` refer to the injected and recorded detection values.
+
+- `beam_x`: The x position of the injection in CHIME/FRB beam coordinates. The CHIME/FRB beam model is called at an (x,y) coordinate pair to include the forward modelled effect of the beam on the synthetic pulses.
+- `beam_y`: The y position of the injection in CHIME/FRB beam coordinates.
+- `beams`: An array of CHIME/FRB beam numbers which the synthetic pulse was injected into. For the First CHIME/FRB Catalog, injections were performed in single beams only. There are four beam columns: the zeroth column has beams `0-255`, the first has beams `1000-1255`, the second has beams `2000-2255`, and the third has beams `3000-3255`.
+- `bonsai_snr`: The signal-to-noise ratio (SNR) reported by CHIME/FRB's L1 pipeline. For the majority of the observing period in the First CHIME/FRB Catalog, the detection threshold was at an SNR of 9.
+- `dm_det` and `dm_inj`: The detection DM as reported by the L1 pipeline (`_det`, if available) and the synthetic pulse's injected DM (`_inj`), in pc/cm^3.
+- `dm_err_det`: The error in the DM as reported by the L1 pipeline, in pc/cm^3. Note that DM errors are discrete as a function of L1 tree index.
+- `dm_gal_ne_2001_max` and `dm_gal_ymw_2016_max`: The maximum DM along the line of site estimated by the NE2001 and YMW16 Galactic DM models, in pc/cm^3. Since injections were performed in single beams, their detected positions are approximately the centers of those beams.
+- `fluence_jy_ms_inj`: The estimated injection fluence of the synthetic pulse, in Jy ms.
+- `l1_rfi_grade`: The RFI grade (scale of 10) reported by the L1 pipeline.
+- `l2_rfi_grade`: The RFI grade (scale of 10) reported by the L2/L3 pipeline. The threshold for a detection to be considered astrophysical (as opposed to RFI) is 5.
+- `pos_dec_deg_det` and `pos_ra_deg_det`: The approximate RA and Dec positions of the detections, in degrees. Since the injections used single beams, these values approximate the RA and Dec of the beam center at detection.
+- `pulse_width_ms_det` and `pulse_width_ms_inj`: The detected pulse width as reported by the L1 pipeline and the synthetic pulse's injected intrinsic width, in ms. Note that L1 does not record which width bin had the highest SNR detection, so the detected width is reported as 2x the size of the time bins in the detection tree.
+- `spectral_index_det` and `spectral_index_inj`: The detected spectral index as reported by the L1 pipeline and the synthetic pulse's injected spectral index. L1 only reports two possible spectral indices: +3, or -3.
+- `spectral_running_inj`: The synthetic pulse's injected spectral 'running', using the running power-law with which CHIME/FRB models real detections. Note that since intensity data is not saved for injected events and L1 only considers a regular power-law weighting there is no detected value for spectral running.
+- `t_err_ms_det`: The approximate timing error from L1 for the detected pulse, in ms.
+- `t_utc_det`, `t_utc_expected`, and `t_utc_inj`: The UTC time of the detection as reported by the L1 pipeline, the expected UTC time of synthetic pulse detection before injection, and the UTC time which the synthetic pulse was actually injected.
+- `tau_1_ghz_ms_inj`: The scattering index at 1 GHz of the synthetic pulse, in ms.
+- `tree_index_det`: The tree index of the detection. Tree index is indexed starting at zero, going to a maximum of four, with each sequential tree increasing the temporal binning by a power of two.
+
+# Using the CHIME/FRB Beam Model
+
+*Authors: Paul Scholz, Marcus Merryfield*
+
+The CHIME/FRB beam model describes how the telescope responds to signals at different positions and frequencies. This tutorial accompanies the beam model used in the First CHIME/FRB Catalog. Installation instructions are available in the [beam model repository](https://github.com/chime-frb-open-data/chime-frb-beam-model).
+
+The composite model combines the synthesized FFT beams and the CHIME primary beam. The primary beam continues to be refined, and the composite model may change with future releases. [Primary beam calibration paper](https://arxiv.org/abs/2201.11822)
+
+## Coordinate Conventions
+
+The beam grid uses the following angular coordinates.
+
+- In the grid we use x and y as coordinates which are angles in degrees from the origin.
+- As an origin, (x,y)=(0,0), we use the zenith, which the beam grid is centered on.
+- With zenith as the origin, y is degrees north from zenith and x is degrees west from the meridian (i.e. increasing hour angle).
+
+These conventions reflect how the L0 pipeline forms beams.
+
+- The four rows of NS beams will be parallel to meridian
+
+  - The spacings of rows are arbitrary, and we have freedom of where to put them
+
+- Beams will be spaced in each row as a function of zenith angle, ZA
+
+  - Within each row of 256 beams the spacings are fixed based on the FFT (spaced evenly in `sin(ZA)`)
+
+Beams IDs are numbered so that the first digit is the S-N running column (i.e 0-3) and the next three digits are the E-W running column.
+
+- Beam 0001 is the most south-east beam (Beams X000 are used to process the incoherent beam)
+- Beam 0255 is the most north-east beam
+- Beam 3001 is the most south-west beam
+- Beam 3255 is the most north-west beam
+
+*Diagram of beam labelling. Z denotes the location of zenith in the grid and P denotes the North Celestial Pole. Credit: Mark Halpern*
+
+The following figures show how beam-grid coordinates relate to equatorial coordinates. The first maps arcs of constant beam-grid y onto the sky.
+
+*Arcs of constant y in equatorial coordinates. Each plotted arc corresponds to the center of a beam row that is labelled with its NS index. The horizon is represented by a dashed line. Credit: Paul Scholz*
+
+This view shows how the telescope responds away from the meridian.
+
+- Since the synthesized beams in the EW direction (where CHIME has only 4 elements forming interferometric baselines) have significant sidelobe structure that is not as suppressed as in the NS direction (where CHIME has 256 elements), these arcs are a representation of the strip of the sky a given beam row is sensitive to.
+- The arcs of constant *y* arc downwards in declination as one moves away from the meridian. That means that the sidelobes of beams are always sensitive to sources at lower declination than their nominal positions.
+
+*Arcs of constant declination in beam grid coordinates. Each arc corresponds to a declination shown in the legend. Tick marks on the arcs represent the distance a source travels in an hour. The location of beam rows are shown on the meridian as their NS indexes. The horizon is represented by a dashed line. Credit: Paul Scholz*
+
+This view shows how sources move through the beam grid.
+
+- At high declinations, sources spend a lot of time within the beam grid, (and thus the main lobe of the telescope primary beam) and so we have a large amount of exposure time near the North Celestial Pole (NCP).
+- Near the NCP, RA changes very rapidly for small separations on the sky. For example, at decl. = 85◦ (∼beam row 214), beam columns 0 and 3 are separated by 15◦ (1 hour) in RA.
+- Sources on the sky that are detected outside of the beam grid will always appear at y’s higher than during their transits. This can be seen in Figure 2 where the declination arcs turn upwards. This means that sidelobe detections will occur at higher beam rows than at transit and their localizations will assign a higher declination than the actual source.
+
+## Generating beam model sensitivities
+
+The `get_sensitivity` method accepts three arrays.
+
+| Input        | Shape    | Description                                    |
+| ------------ | -------- | ---------------------------------------------- |
+| Beam numbers | `(N,)`   | Identifiers for the beams to evaluate.         |
+| Positions    | `(M, 2)` | The (x, y) coordinates in the beam grid.       |
+| Frequencies  | `(K,)`   | Frequencies at which to calculate sensitivity. |
+
+The returned array has shape `(M, N, K)`.
+
+The following example calculates the sensitivity of a single beam at one position across the full CHIME/FRB frequency band. Radio frequency interference prevents reliable modelling at some frequencies, which are usually also masked in the detected FRB data. To interpolate through those missing frequencies, use the `interpolate_bad_freq` option.
+
+**Hint:** to get the most accurate CHIME/FRB-specific values, use the `chime-frb-constants` package, installable via `pip install chime-frb-constants`.
+
+**Beam coordinates**
+
+```python
+import numpy as np
+import chime_frb_constants
+import cfbm
+
+# First create a beam model object of the CHIME/FRB composite beam model
+bm = cfbm.CompositeBeamModel(interpolate_bad_freq=False)
+
+# First choose a beam number (here we'll use only one)
+beam_no = [1064]
+
+# Next choose a position in the beam. We'll use the center of our chosen beam
+# at 600 MHz (note the beam shape & size change as a function of frequency)
+pos = bm.get_beam_positions(beam_no, freqs=[600])
+
+# In this example, squeeze the unused array dimensions, as get_beam_positions 
+# returns an NxMx2 array where N is the length of the beam number array and M 
+# is the length of the frequencies array
+pos = np.squeeze(pos)
+
+# The last ingredient is a list of frequencies: we'll get beam sensitivities
+# for all 16k frequencies in chime_frb_constants
+freqs = chime_frb_constants.FREQ
+
+# Finally, calculate the sensitivities
+sensitivities = bm.get_sensitivity(beam_no, pos, freqs)
+
+# Once again, in this example we'll squeeze unused array dimensions
+sensitivities = np.squeeze(sensitivities)
+
+# Now we have our array of sensitivities representing the beam sensitivity in
+# beam 1064, at 16384 frequencies from 400 to 800 MHz, and at the position of the
+# 600 MHz beam center!
+```
+
+### Calculate sensitivity in celestial coordinates
+
+You can also specify a source by its right ascension (RA), declination and observation time. The `cfbm.get_position_from_equatorial` function converts sky coordinates to the beam grid, and `cfbm.get_equatorial_from_position` performs the reverse conversion.
+
+**Sky coordinates**
+
+```python
+from datetime import datetime
+import numpy as np
+import chime_frb_constants
+import cfbm
+
+# Create a beam model, choose a beam number, and generate the frequencies as before
+bm = cfbm.CompositeBeamModel(interpolate_bad_freq=False)
+beam_no = [1064]
+freqs = chime_frb_constants.FREQ
+
+# Setting the RA and Dec coordinates, choosing a time, and getting the corresponding
+# x and y coordinates
+ra = 370.7
+dec = 24.0
+t = datetime(year=2022, month=1, day=1)
+x, y = cfbm.get_position_from_equatorial(ra, dec, t)
+pos = np.array([x,y])
+
+# Finally, get the beam sensitivities with the (x,y) position and squeeze
+# unused dimensions
+sensitivities = bm.get_sensitivity(beam_no, pos, freqs)
+sensitivities = np.squeeze(sensitivities)
+```
+
+*A plot of the sensitivities generated in the first example. Credit: Marcus Merryfield*
+
+The sensitivity values range from zero to slightly above one, relative to the center of the CHIME primary beam.
+# VOEvents
+
+# CHIME/FRB Virtual Observatory Events
+
+CHIME/FRB distributes real-time alerts of fast radio burst detections using the Virtual Observatory Event (VOEvent) format. Follow-up observers can subscribe to the service and use the alerts to trigger their own observations.
+
+This presentation introduces the service and explains how to use the alerts.
+
+- [Frequently asked questions](https://docs.chime-frb.ca/voevents-faq/index.md) for subscriptions, troubleshooting and interpreting alerts.
+- [Presentation slides](https://docs.chime-frb.ca/static/CHIMEFRB_VOEvent_Service_for_External_Subscribers.pdf) for reference.
+- [Jupyter notebook tutorial](https://github.com/chime-frb-open-data/chime-frb-open-data.github.io/blob/929acb72c0f0ce370ff414ba22f303c367fca81d/docs/notebooks/chimefrb_voevent_tutorial.ipynb) for code examples.
+
+# Frequently Asked Questions
+
+## Common Questions
+
+**How do I subscribe to the CHIME/FRB VOEvent Service?**
+
+Subscriptions are free and, for now, set up by hand. Email the details below to [chimefrb@gmail.com](mailto:chimefrb@gmail.com), or open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues), and we will add you to the service.
+
+- **Full name**
+- **Affiliation**: your institution, or independent researcher
+- **Location**: city and country
+- **Contact email**
+- **Public IP address** of the machine running your VOEvent broker, for the Comet XML stream. It must be reachable from outside any local router or firewall.
+- **Delivery preference**: how you want to receive alerts, such as the Comet XML stream
+
+GitHub issues are public. If you prefer not to post your email and IP address there, send them by email instead.
+
+Allow at least three working days for activation. A web form for subscriptions is on the way and will replace this process.
+
+**We just received a VOEvent, is it a FRB?**
+
+Alerts are published in real time and are verified by a human after they are sent. Some alerts may later be classified as false positives. Check the status of a specific alert in the [community discussions](https://github.com/chime-frb-open-data/community/discussions).
+
+**We used the service for follow-up observations, what should we do next?**
+
+We ask that you cite any CHIME/FRB VOEvents that were used to trigger your follow-up observations by their VOEvent IVORN and in addition cite the usage of the Service with the following statement:
+
+**This research has made use of the CHIME/FRB VOEvent Service.**
+
+**How do we get help regarding issues about the service**
+
+Search the [community discussions](https://github.com/chime-frb-open-data/community/discussions) for existing answers, or start a new discussion if your question is unresolved.
+
+**How can I contact the CHIME/FRB team for quick questions?**
+
+Check the [community discussions](https://github.com/chime-frb-open-data/community/discussions). You can start a new discussion for unanswered questions and receive help from a member of the CHIME/FRB team.
+
+## VOEvent Service Questions
+
+**Connection Issues**
+
+If you have trouble connecting to the service, check each of the following in order.
+
+**Request Subscription**
+
+Confirm that we have set up your subscription. If you have not heard back, email [chimefrb@gmail.com](mailto:chimefrb@gmail.com).
+
+**Activation Time**
+
+Allow at least three working days after sending your request for CHIME/FRB to activate the subscription.
+
+**Valid IP Address**
+
+Verify that the VOEvent broker uses the same IP address you gave in your subscription request. The address must be publicly reachable, with the broker accessible outside any local router or firewall.
+
+**Further Problems**
+
+Open an issue in the [CHIME/FRB community repository](https://github.com/chime-frb-open-data/community/issues) describing the problem. Include the following diagnostic information.
+
+- Subscriber details: the name, contact email and affiliation in your subscription request
+- Operating System (e.g. Linux)
+- VOEvent broker software and version (e.g. Comet v 3.1.0)
+- Screenshots or code captures of any messages that your broker reports while trying to subscribe. To obtain detailed diagnostic information, run your VOEvent broker in non-demonized mode and high verbosity - for example, see Comet documentation [here](https://comet.transientskp.org/en/stable/usage/broker.html#invoking-comet).
+
+## Technical Questions
+
+**The known_source_name Parameter**
+
+You may see an integer reported as the name of the source in a *subsequent* VOEvent, rather than a **TNS** name. This number is an internal event registration number for CHIME/FRB, indicating that the source is not yet public.
+
+**Proper credit for CHIME/FRB VOEvent Service**
+
+When referencing individual FRB alerts in a publication or Astronomer's Telegram (ATel), cite them using their VOEvent IVORNs and include the following statement.
+
+**This research has made use of the CHIME/FRB VOEvent Service.**
+
+**Known telescopes/instruments using CHIME/FRB VOEvents**
+
+The following is a recent list of all observatories, telescopes, and instruments currently using CHIME/FRB VOEvents.
+
+- *Swift*-GUANO
+- Hat Creek Radio Observatory
+- VERITAS
+
+**Does CHIME/FRB issue retractions for spurious events?**
+
+Human verification follows publication of real-time VOEvents. An event may subsequently be identified as a false positive, for example due to radio frequency interference (RFI). The detection pipeline applies several stages of RFI filtering, and some false positives still pass through.
+
+Retraction VOEvents are published in a daily batch around 22:00 Pacific Standard Time for false positives classified in the previous 24 hours.
+
+**How precise and accurate is the localization region in the VOEvent?**
+
+The real-time localization is reported as an on-sky circle in celestial coordinates. The precision and accuracy of this circular region is sensitive to whether the FRB was detected in one beam or multiple beams.
+
+**Precision**
+
+Multi-beam FRB detections typically come with the least precise real-time localization. The error radius can be as large as 1 to 2 degrees, and larger in rare instances. Typically the worst localizations are for events that later turn out to be RFI that was detected in many beams.
+
+Single-beam FRB detections are typically circular regions with a radius equal to half the detection beam width at 600 MHz, which is about 0.5 degrees. However, it can be much better in some instances, as low as 10 arcminutes.
+
+**Accuracy**
+
+The accuracy of real-time localizations has been evaluated and described in [CHIME/FRB Collaboration et al., 2019](https://arxiv.org/abs/1908.03507), using the method of pulsar analogues.
+
+**Which FRB parameters are most important?**
+
+Choose parameters that match your follow-up campaign. For example, one campaign may select bursts with low dispersion measure (DM), while another may target specific repeating sources. The `dm` and `snr` parameters in every VOEvent can be used with thresholds to trigger on CHIME-detected FRBs that have low DM and high-SNR, to study FRBs that are *potentially* in the local Universe. In a different scenario, a threshold on `timestamp_utc` is important for campaigns looking to achieve very low latency follow-up.
+# Reference
+
+# Data Formats
+
+CHIME/FRB uses MessagePack for raw channelized intensity data and NumPy archives for processed intensity and baseband data. CHIME/Pulsar uses the filterbank format.
+
+For details about the instrument, see the [CHIME/FRB system overview](https://arxiv.org/pdf/1803.11235.pdf).
+
+## msgpack
+
+`msgpack` data is the beamformed and channelized intensity data which consists of `16384` frequency channels at `1ms` cadence. This data is scaled, offset, and packed into 8-bit integer files, each consisting of `1.00663296s` worth of data.
+
+To read and uncompress the msgpack data into NumPy arrays, see the [`cfod`](https://github.com/chime-frb-open-data/chime-frb-open-data) Python package.
+
+## filterbank
+
+Filterbank data for the fast radio bursts presented in the data release were analyzed using the publicly available packages [`presto`](https://www.cv.nrao.edu/~sransom/presto/) and [`sigproc`](http://sigproc.sourceforge.net).
+
+## npz
+
+An NPZ file is a ZIP archive of named NumPy arrays. The arrays are loaded when accessed by name. See [Archived Release Code](https://docs.chime-frb.ca/code/index.md) for publication-specific examples and the [NumPy documentation](https://numpy.org/doc/stable/reference/generated/numpy.load.html) for details.
+
+## h5
+
+The Hierarchical Data Format version 5 (HDF5) supports large and complex data products. It organizes arrays into datasets and groups, similar to files and folders. The waterfall and localization tutorials use this format.
+# Optional
+
+# Archived Data Releases
+
+Find datasets associated with earlier CHIME/FRB publications below. For current catalog releases, visit the [CHIME/FRB Public Database](https://chime-frb.ca). Code examples for the earlier datasets are in [Archived Release Code](https://docs.chime-frb.ca/code/index.md).
+
+| Release | Description                                                                                             | Data Release                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 01      | [Detection of Fast Radio Bursts at Radio Frequencies Down to 400 MHz](https://arxiv.org/abs/1901.04524) | [View data](https://www.canfar.net/citation/landing?doi=19.0004)                                |
+| 02      | [A Second Repeating Fast Radio Burst](https://arxiv.org/abs/1901.04525)                                 | [View data](http://www.canfar.net/citation/landing?doi=19.0005)                                 |
+| 03      | [Periodic activity from a fast radio burst source](https://arxiv.org/abs/2001.10275)                    | [View data](https://doi.org/10.11570/20.0002)                                                   |
+| 04      | [A bright millisecond-duration radio burst from a Galactic magnetar](https://arxiv.org/abs/2005.10324)  | [View data](https://doi.org/10.11570/20.0006)                                                   |
+| 05      | [CHIME/FRB Catalog](https://arxiv.org/abs/2106.04352)                                                   | [View data](https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data) |
+| 06      | CHIME/FRB Injections                                                                                    | [View data](https://www.canfar.net/citation/landing?doi=22.0005)                                |
+
+# Archived Release Code
+
+**Archived page**
+
+These examples accompany the datasets listed in [Archived Data Releases](https://docs.chime-frb.ca/data-releases/index.md). For current catalog releases, visit the [CHIME/FRB Public Database](https://chime-frb.ca).
+
+## Release 01 | [FRBs @ 400MHz](https://arxiv.org/abs/1901.04524)
+
+Use the [CHIME/FRB Open Data Python package](https://github.com/chime-frb-open-data/chime-frb-open-data) to unpack the MessagePack files from this release.
+
+**Example**
+
+**Single File**
+
+```python
+from cfod.analysis.intensity import chime_intensity as ci
+fn = `astro_5941664_20180406203904337770_beam0147_00245439_02.msgpack`
+intensity, weights, fpga0, fpgaN, binning, frame0_nano, nrfifreq, rfi_mask = ci.unpack_data(fn)
+```
+
+**Multiple files**
+
+```python
+from cfod.analysis.intensity import chime_intensity as ci
+fns = ['file1', 'file2', 'file3']
+intensity, weights, fpga0s, fpgaNs, binning, rfi_mask, frame0_nanos = ci.unpack_datafiles(fns)
+```
+
+**Returned values**
+
+- `intensity` is a 2D Intensity array.
+- `weights` are the corresponding 2D array weights to the intensity array.
+- `fpga0 (int)` is start fpga count of the data chunk. (Internally used to track time, can be ignored). The fpga count increments at the rate of 2.56us.
+- `fpgaN (int)` is number of fpga counts in the data chunk read
+- `binning (int)` is the downsampling of the data from the ringbuffer
+- `frame0_nano` is the conversion from fpga timestamp to utc timestamp (Currently not supported.)
+- `nrfifreq` is the number of frequencies masked by the real-time RFI system (Currently not supported.)
+- `rfi_mask` is currently not supported
+
+## Release 03 | [Periodic FRB](https://arxiv.org/abs/2001.10275)
+
+This release contains dynamic spectra (waterfalls) from both intensity and baseband data, stored in NumPy archive files.
+
+### Intensity Data
+
+The waterfalls from intensity data have file names `burst_*_16k_wfall.npz` and are stored at the full resolution of `16,384` frequency channels over 400 MHz with a `0.00098304s` time resolution, dedispersed to `348.82 pc cm-3.`
+
+### Baseband Data
+
+The waterfalls derived from complex voltage (baseband) data have file names `burst_*_bb_1k_wfall.npz` and are stored at a resolution of 1,024 frequency channels over 400 MHz with time resolution and dedispersed to the DM as in `Extended Data Figure 1` of the paper: {40.96, 40.96, 20.48, 81.92}us and {348.78, 348.82, 348.82, 348.86} pc cm-3. In all cases zapped channels due to RFI are replaced by `np.nan`.
+
+The bursts are too faint to see in many individual frequency channels. The figures in the paper average adjacent frequency channels for visualization. Use NumPy and Matplotlib to load and plot a file.
+
+**Example**
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+fname = "burst_9_bb_1k_wfall.npz"
+data = np.load(fname)
+wfall = data["wfall"]
+dt_s = data["dt_s"]
+center_freq_mhz = data["center_freq_mhz"]
+df_mhz = center_freq_mhz[1] - center_freq_mhz[0]
+plt.imshow(
+    wfall,
+    origin="lower",
+    aspect="auto",
+    interpolation="nearest", 
+    extent=(0, dt_s*wfall.shape[1], center_freq_mhz[0]-df_mhz/2.,center_freq_mhz[-1]+df_mhz/2.)
+)
+plt.xlabel("Time [s]")
+plt.ylabel("Frequency [MHz]")
+```
+
+## Release 04 | [Galactic Magnetar](https://arxiv.org/abs/2005.10324)
+
+### CHIME/FRB Detection
+
+CHIME/FRB detection files are named `chimefrb_SGR1935+2154_20200428_B????.npz`, with the final digits identifying the detection beam. Beam 2067 recorded the highest signal-to-noise ratio.
+
+The data contain 1,024 frequency channels over a 400 MHz bandwidth, with a sampling time of 0.98304 ms. They have been dedispersed to a DM of 332.7206 pc/cm³. Channels masked due to radio frequency interference (RFI) contain `NaN`.
+
+**Example**
+
+```python
+import glob
+import matplotlib.pyplot as plt
+import numpy as np
+fnames = glob.glob("chimefrb_SGR1935+2154_20200428_B????.npz")
+for fname in fnames:
+    data = np.load(fname)
+    print(data.files)
+    intensity = data["intensity"]
+    times = data["times"]
+    frequencies = data["frequencies"]
+    plt.figure()
+    plt.imshow(intensity, aspect="auto", origin="lower", interpolation="nearest")
+    plt.show()
+```
+
+The NumPy arrays stored in the npz files are:
+
+**Hint**
+
+- `center_frequencies`: center frequency of each channel, in MHz
+- `center_time`: center time of each sample, in s
+- `df`: channel bandwidth, in MHz
+- `dm`: dispersion measure, in pc cm-3
+- `dt`: sampling time, in s
+- `fbottom`: frequency at the bottom of the band, in MHz
+- `frequencies`: lower edge of each channel, in MHz
+- `ftop`: frequency at the top of the band, in MHz
+- `intensity`: burst dynamic spectrum
+- `nchan`: number of channels
+- `nsamp`: number of samples
+- `tend`: end of the samples, in s
+- `times`: left edge of each sample, in s
+- `tstart`: start of the samples, in s
+
+### Algonquin Radio Observatory Detection
+
+The data recorded with the 10-m dish at the Algonquin Radio Observatory are stored in `aro_SGR1935+2154_20200428_baseband.npz`.
+
+The NumPy arrays stored in the npz file are:
+
+**Hint**
+
+- `V` : coherently dedispersed complex voltages, with shape (nt, nf, npol)
+- `start_time` : start time of the observation, referenced to 800. MHz
+- `end_time` : end time of the observation, referenced to 800. MHz
+- `DM` : dispersion measure, in pc cm-3, to which the data is coherently dedispersed
+
+The data were coherently dedispersed to 332.80925424 pc/cm³. CHIME measured an optimal DM of 332.7206 pc/cm³. The example below reads the complex voltages, calculates the Stokes parameters and plots the total intensity.
+
+**Example**
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+def get_stokes(data):
+    X = data[:,:,0]
+    Y = data[:,:,1]
+    I = abs(X) ** 2 + abs(Y) ** 2
+    Q = abs(X) ** 2 - abs(Y) ** 2
+    U = 2 * np.real(X * np.conj(Y))
+    V = -2 * np.imag(X * np.conj(Y))
+    return I, Q, U, V
+
+data = np.load("aro_SGR1935+2154_20200428_baseband.npz")
+print(data.files)
+cv = data["V"]
+
+# complex voltages are shaped (nt, nf, npol)
+nt, nf, _ = cv.shape
+tstart = np.datetime64(str(data["start_time"]))
+tstop = np.datetime64(str(data["stop_time"]))
+dt = (tstop - tstart) / nt
+dm = data["DM"]
+freq = np.linspace(800, 400, 1024, endpoint=False)[::-1]
+I, Q, U, V = get_stokes(cv)
+
+# change shape to (nf, nt) with the bottom frequency at index 0
+intensity = np.flipud(I.T)
+
+# self-calibrate data
+for ii in range(nf):
+    chan = intensity[ii,:]
+    if np.nansum(chan) == 0.:
+        continue
+    mean = np.nanmean(chan)
+    chan[:] = chan[:] / mean
+    chan[:] = chan[:] - 1
+    var = np.nanvar(chan)
+    chan[:] = chan[:] / var
+
+# downsampling factors
+ds = 384
+sub_factor = 4
+
+# downsample if necessary
+if ds > 1:
+    new_num_spectra = int(nt / ds)
+    num_to_trim = nt % ds
+    if num_to_trim > 0:
+        intensity = intensity[:,:-num_to_trim]
+    intensity = np.array(np.column_stack(
+        [np.mean(intensities, axis=1) for intensities \
+            in np.hsplit(intensity, new_num_spectra)]))
+    nf, nt = intensity.shape
+
+# subband if necessary
+if sub_factor > 1:
+    intensity = np.nanmean(intensity.reshape(
+        -1, sub_factor, intensity.shape[1]), axis=1)
+    freq = np.nanmean(freq.reshape(-1, sub_factor), axis=1)
+time_s = np.arange(tstart, tstop - dt * ds, dt * ds)
+variance = np.nanvar(intensity, axis=1)
+
+# zap outlier channels
+intensity[variance > 0.004, ...] = 0.
+
+# plot waterfall
+plt.imshow(intensity, origin="lower", interpolation="nearest", aspect="auto")
+plt.savefig("aro_wfall.png")
+```

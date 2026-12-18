@@ -1,3 +1,7 @@
+---
+description: "Python examples for the datasets from earlier CHIME/FRB publications, such as unpacking the msgpack files from the 400 MHz detection release."
+---
+
 # Archived Release Code
 
 !!! info "Archived page"

@@ -1,3 +1,8 @@
+---
+title: Read Catalog 1
+description: "Read the First CHIME/FRB Catalog into Python from its CSV or FITS file."
+---
+
 # Read Catalog 1
 
 *Authors: Alice Curtin, Sabrina Berger*

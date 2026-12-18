@@ -1,3 +1,7 @@
+---
+description: "Draw a CHIME/FRB Catalog 1 exposure map with healpy, look up the exposure at a sky position and change the map resolution."
+---
+
 # Make an Exposure Map
 
 *Author: Pragya Chawla*

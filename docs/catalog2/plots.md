@@ -1,3 +1,7 @@
+---
+description: "Get waterfall and localization plots for CHIME/FRB Catalog 2 bursts from the public API, then open the underlying HDF5 data from the CADC archive."
+---
+
 # Get Waterfalls and Localizations
 
 For many bursts in [Catalog 2](https://chime-frb.ca/catalogs/catalog2), the Public Database provides a waterfall (dynamic spectrum) plot and a localization plot. You can retrieve the images through the API or download the underlying scientific data for analysis.

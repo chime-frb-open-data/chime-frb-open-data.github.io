@@ -1,3 +1,8 @@
+---
+title: Public API
+description: "Query CHIME/FRB catalogs from Python with the read-only public JSON API: list catalogs, filter and page through bursts, pin versions and handle errors."
+---
+
 # Public API
 
 CHIME/FRB provides a Public API to search catalog entries, retrieve the measurements for an individual burst, or find links to release files and plots. The API is read-only and returns JSON over HTTPS. It requires no account or API key.

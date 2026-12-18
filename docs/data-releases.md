@@ -1,3 +1,7 @@
+---
+description: "Datasets from earlier CHIME/FRB publications, with links to each paper and its data archive at CANFAR."
+---
+
 # Archived Data Releases
 
 Find datasets associated with earlier CHIME/FRB publications below. For current catalog releases, visit the [CHIME/FRB Public Database](https://chime-frb.ca). Code examples for the earlier datasets are in [Archived Release Code](code.md).

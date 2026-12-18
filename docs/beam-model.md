@@ -1,3 +1,7 @@
+---
+description: "Use the CHIME/FRB beam model from the First CHIME/FRB Catalog to compute the telescope's response across sky positions and frequencies."
+---
+
 # Using the CHIME/FRB Beam Model
 
 *Authors: Paul Scholz, Marcus Merryfield*

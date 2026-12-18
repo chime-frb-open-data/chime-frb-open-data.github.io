@@ -1,3 +1,8 @@
+---
+title: VOEvent Service
+description: "Subscribe to CHIME/FRB's real-time VOEvent alerts of fast radio burst detections and use them to trigger follow-up observations."
+---
+
 # CHIME/FRB Virtual Observatory Events
 
 CHIME/FRB distributes real-time alerts of fast radio burst detections using the Virtual Observatory Event (VOEvent) format. Follow-up observers can subscribe to the service and use the alerts to trigger their own observations.

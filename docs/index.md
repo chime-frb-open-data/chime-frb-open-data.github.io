@@ -3,6 +3,7 @@ template: home.html
 hide:
   - navigation
   - toc
+description: "Tutorials and documentation for CHIME/FRB public data: read the catalogs in Python, query the public API, subscribe to VOEvent alerts and look up data formats."
 ---
 
 ## Guides and references

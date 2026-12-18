@@ -1,3 +1,7 @@
+---
+description: "Read CHIME/FRB Catalog 1 localization data, select a confidence region and plot it in sky coordinates."
+---
+
 # Make a Localization Plot
 
 *Author: Alex Josephy*

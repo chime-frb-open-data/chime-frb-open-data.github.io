@@ -1,3 +1,7 @@
+---
+description: "The file formats of CHIME/FRB and CHIME/Pulsar data: msgpack intensity data, filterbank, and NumPy archives for processed intensity and baseband data."
+---
+
 # Data Formats
 
 CHIME/FRB uses MessagePack for raw channelized intensity data and NumPy archives for processed intensity and baseband data. CHIME/Pulsar uses the filterbank format.

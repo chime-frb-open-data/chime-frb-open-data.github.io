@@ -1,3 +1,7 @@
+---
+description: "Read the CHIME/FRB Catalog 1 injection data: 5 million simulated FRBs and the roughly 85,000 bursts injected into the live detection pipeline."
+---
+
 # Read the Injection Data
 
 *Author: Marcus Merryfield*

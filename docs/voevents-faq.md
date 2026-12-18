@@ -1,3 +1,8 @@
+---
+title: VOEvent FAQ
+description: "Answers about the CHIME/FRB VOEvent Service: how to subscribe, troubleshooting connections, retractions, localization accuracy and crediting alerts."
+---
+
 # Frequently Asked Questions
 
 ## Common Questions

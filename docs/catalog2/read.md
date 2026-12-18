@@ -1,3 +1,7 @@
+---
+description: "Load the Second CHIME/FRB Catalog into pandas from CSV, JSON, FITS or NumPy files, work with its burst measurements and flags, and find repeating sources."
+---
+
 # Read Catalog 2
 
 The [Second CHIME/FRB Catalog](https://chime-frb.ca/catalogs/catalog2) is available in several file formats. This guide shows you how to load the catalog into Python, work with its burst measurements and identify repeating sources.

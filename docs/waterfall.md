@@ -1,3 +1,7 @@
+---
+description: "Plot a CHIME/FRB Catalog 1 burst waterfall and its fitted model from the HDF5 release files, then visualize its calibrated flux."
+---
+
 # CHIME/FRB Waterfall Data
 
 *Author: Pranav Sanghvi*

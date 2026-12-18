@@ -1,7 +1,7 @@
 site_name: CHIME/FRB Docs
 site_url: https://docs.chime-frb.ca/
-site_author: Shiny Brar
-site_description: Community documentation and tutorials for CHIME/FRB public data products
+site_author: CHIME/FRB Collaboration
+site_description: Tutorials and documentation for CHIME/FRB public data, including the catalogs, the public API, VOEvents and data formats.
 repo_name: chime-frb-open-data/chime-frb-open-data.github.io
 repo_url: https://github.com/chime-frb-open-data/chime-frb-open-data.github.io
 copyright: Copyright &copy; 2016 - 2026 CHIME/FRB Collaboration
